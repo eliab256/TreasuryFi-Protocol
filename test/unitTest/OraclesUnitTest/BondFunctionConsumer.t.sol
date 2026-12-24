@@ -7,48 +7,31 @@ import {IBondOracle} from "../../../src/interfaces/IBondOracle.sol";
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 
 contract BondFunctionConsumer is BaseTest {
-
     function setUp() public override {
-        super.setUp();  
+        super.setUp();
     }
 
-     function test_Constructor_SetsInitialState() public {
+    function test_Constructor_SetsInitialState() public {
         // test immutable variable initialization
 
         // test initial role
     }
 
-    function test_Constructor_RevertIfAddressZero() public {
+    function test_Constructor_RevertIfAddressZero() public {}
 
-    }
+    function test_SetAutomationContract_AddressRoleAssignment() public {}
 
-    function test_SetAutomationContract_AddressRoleAssignment() public {
+    function test_SetAutomationContract_RevertIfNotAdmin() public {}
 
-    }
+    function test_SetAutomationContract_RevertIfZeroAddress() public {}
 
-    function test_SetAutomationContract_RevertIfNotAdmin() public {
+    function test_SetSubscriptionId_SetsSubscriptionId() public {}
 
-    }
+    function test_SetSubscriptionId_RevertIfNotAdmin() public {}
 
-    function test_SetAutomationContract_RevertIfZeroAddress() public {
+    function test_SetSubscriptionId_RevertIfIdIsZero() public {}
 
-    }
-
-    function test_SetSubscriptionId_SetsSubscriptionId() public {
-
-    }
-
-    function test_SetSubscriptionId_RevertIfNotAdmin() public {
-
-    }
-
-    function test_SetSubscriptionId_RevertIfIdIsZero() public {
-
-    }
-
-    function test_SetSubscriptionId_RevertsIfAlreadySet() public {
-        
-    }
+    function test_SetSubscriptionId_RevertsIfAlreadySet() public {}
 
     // =========================================================================
     // sendRequest
@@ -79,5 +62,4 @@ contract BondFunctionConsumer is BaseTest {
     // =========================================================================
     // _fulfillRequest – oracle interaction
     // =========================================================================
-    
 }

@@ -18,12 +18,10 @@ contract BondAutomation is IBondAutomation, BaseAutomation {
      * @param _functionsConsumer The address of the BondFunctionsConsumer contract.
      * @param initialAdmin The initial admin address passed to the BaseAutomation constructor.
      */
-    constructor(
-        address _functionsConsumer,
-        address initialAdmin
-    ) BaseAutomation(initialAdmin) {
-        if (_functionsConsumer == address(0))
+    constructor(address _functionsConsumer, address initialAdmin) BaseAutomation(initialAdmin) {
+        if (_functionsConsumer == address(0)) {
             revert BondAutomation__ZeroAddress();
+        }
         s_functionsConsumer = _functionsConsumer;
     }
 

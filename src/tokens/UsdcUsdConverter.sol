@@ -8,7 +8,6 @@ import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interf
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
 abstract contract UsdcUsdConverter is IUsdcUsdConverter {
-
     IERC20 private immutable i_usdc;
     AggregatorV3Interface private immutable i_usdcPriceFeed;
     uint8 internal immutable i_usdcDecimals; // 6 for usdc
@@ -24,41 +23,33 @@ abstract contract UsdcUsdConverter is IUsdcUsdConverter {
     }
 
     /**
-        * @notice Converts a USDC amount into its USD value.
-        * @dev Input USDC amount must use 6 decimals.
-        *      Output USD amount uses 18 decimals.
-        *      The price feed is expected to return a value with 8 decimals.
-        * Formula:
-        * usdAmount = (usdcAmount * price * usdDecimals) / (usdcDecimals * priceFeedDecimals)
-        * @param usdcAmount The amount of USDC to convert (6 decimals).
-        * @return usdAmount The equivalent USD value (18 decimals).
-    */
+     * @notice Converts a USDC amount into its USD value.
+     * @dev Input USDC amount must use 6 decimals.
+     *      Output USD amount uses 18 decimals.
+     *      The price feed is expected to return a value with 8 decimals.
+     * Formula:
+     * usdAmount = (usdcAmount * price * usdDecimals) / (usdcDecimals * priceFeedDecimals)
+     * @param usdcAmount The amount of USDC to convert (6 decimals).
+     * @return usdAmount The equivalent USD value (18 decimals).
+     */
     function _convertUsdcToUsd18(uint256 usdcAmount) internal view returns (uint256 usdAmount) {
         uint256 usdcPrice = _getLatestUsdcPrice();
 
-        uint256 numerator = Math.mulDiv(
-            usdcAmount,
-            usdcPrice,
-            10 ** i_usdcDecimals
-        );
+        uint256 numerator = Math.mulDiv(usdcAmount, usdcPrice, 10 ** i_usdcDecimals);
 
-        usdAmount = Math.mulDiv(
-            numerator,
-            10 ** i_decimalsStandard,
-            10 ** i_usdcPriceFeedDecimals
-        );
+        usdAmount = Math.mulDiv(numerator, 10 ** i_decimalsStandard, 10 ** i_usdcPriceFeedDecimals);
     }
 
     /**
-    * @notice Converts a USD amount into its USDC equivalent.
-    * @dev Input USD amount must use 18 decimals.
-    *      Output USDC amount uses 6 decimals.
-    *      The price feed is expected to return a value with 8 decimals.
-    * Formula:
-    * usdcAmount = (usdAmount * usdcDecimals * priceFeedDecimals) / (price * usdDecimals)
-    * @param usdAmount The USD amount to convert (18 decimals).
-    * @return usdcAmount The equivalent USDC amount (6 decimals).
-    */
+     * @notice Converts a USD amount into its USDC equivalent.
+     * @dev Input USD amount must use 18 decimals.
+     *      Output USDC amount uses 6 decimals.
+     *      The price feed is expected to return a value with 8 decimals.
+     * Formula:
+     * usdcAmount = (usdAmount * usdcDecimals * priceFeedDecimals) / (price * usdDecimals)
+     * @param usdAmount The USD amount to convert (18 decimals).
+     * @return usdcAmount The equivalent USDC amount (6 decimals).
+     */
     function _convertUsd18ToUsdc(uint256 usdAmount) internal view returns (uint256 usdcAmount) {
         uint256 usdcPrice = _getLatestUsdcPrice();
 
@@ -66,19 +57,10 @@ abstract contract UsdcUsdConverter is IUsdcUsdConverter {
         uint256 usdDecimals = i_decimalsStandard; // 18 for USD
         uint256 priceFeedDecimals = i_usdcPriceFeedDecimals; // 8 for price feed
 
-        uint256 numerator = Math.mulDiv(
-            usdAmount,
-            10 ** usdcDecimals,
-            10 ** usdDecimals
-        );
+        uint256 numerator = Math.mulDiv(usdAmount, 10 ** usdcDecimals, 10 ** usdDecimals);
 
-        usdcAmount = Math.mulDiv(
-            numerator,
-            10 ** priceFeedDecimals,
-            usdcPrice
-        );
+        usdcAmount = Math.mulDiv(numerator, 10 ** priceFeedDecimals, usdcPrice);
     }
-
 
     /**
      * @notice Converts a USD amount from 18 decimals (standard) to 8 decimals (price feed format).
@@ -144,9 +126,11 @@ abstract contract UsdcUsdConverter is IUsdcUsdConverter {
      * @param _usdAmounts Array of USD amounts to convert (18 decimals each).
      * @return usdcAmounts Array of equivalent USDC amounts (6 decimals each), same length as input.
      */
-    function _convertMultipleUsd18ToUsdcArray(
-        uint256[] memory _usdAmounts
-    ) internal view returns (uint256[] memory usdcAmounts) {
+    function _convertMultipleUsd18ToUsdcArray(uint256[] memory _usdAmounts)
+        internal
+        view
+        returns (uint256[] memory usdcAmounts)
+    {
         uint256 usdcPrice = _getLatestUsdcPrice();
         uint256 len = _usdAmounts.length;
         usdcAmounts = new uint256[](len);
@@ -170,10 +154,11 @@ abstract contract UsdcUsdConverter is IUsdcUsdConverter {
      * @param _valuesToConvert Packed USDC amounts — each slot is 32 bytes, no length prefix.
      * @return convertedValues abi.encode(uint256[]) of USD18 amounts.
      */
-    function _convertMultipleUsdcToUsd18(
-        uint256 _numberOfConversion,
-        bytes memory _valuesToConvert
-    ) internal view returns (bytes memory convertedValues) {
+    function _convertMultipleUsdcToUsd18(uint256 _numberOfConversion, bytes memory _valuesToConvert)
+        internal
+        view
+        returns (bytes memory convertedValues)
+    {
         uint256 usdcPrice = _getLatestUsdcPrice();
 
         uint256[] memory results = new uint256[](_numberOfConversion);
@@ -201,9 +186,11 @@ abstract contract UsdcUsdConverter is IUsdcUsdConverter {
      * @param _usdcAmounts Array of USDC amounts to convert (6 decimals each).
      * @return usdAmounts Array of equivalent USD values (18 decimals each), same length as input.
      */
-    function _convertMultipleUsdcToUsd18Array(
-        uint256[] memory _usdcAmounts
-    ) internal view returns (uint256[] memory usdAmounts) {
+    function _convertMultipleUsdcToUsd18Array(uint256[] memory _usdcAmounts)
+        internal
+        view
+        returns (uint256[] memory usdAmounts)
+    {
         uint256 usdcPrice = _getLatestUsdcPrice();
         uint256 len = _usdcAmounts.length;
         usdAmounts = new uint256[](len);
@@ -222,18 +209,12 @@ abstract contract UsdcUsdConverter is IUsdcUsdConverter {
      * @return The latest USDC price.
      */
     function _getLatestUsdcPrice() private view returns (uint256) {
-        (
-            uint80 roundId,
-            int256 answer,
-            ,
-            uint256 updatedAt,
-            uint80 answeredInRound
-        ) = i_usdcPriceFeed.latestRoundData();
+        (uint80 roundId, int256 answer,, uint256 updatedAt, uint80 answeredInRound) = i_usdcPriceFeed.latestRoundData();
 
         if (answer <= 0) revert UsdcUsdConverter__UsdcPriceFeedNotAvailable();
         if (answeredInRound < roundId) revert UsdcUsdConverter__UsdcPriceFeedRoundStale();
         if (block.timestamp - updatedAt > C.MAX_USDC_DELAY) revert UsdcUsdConverter__UsdcPriceIsStale();
-        
+
         return (uint256(answer));
     }
 

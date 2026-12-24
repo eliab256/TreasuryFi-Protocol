@@ -21,7 +21,7 @@ interface IReservesOracle {
     event UsdValueUpdateFailed(bytes err);
     event ConsumerSet(address indexed consumer);
 
-    // Actions 
+    // Actions
 
     /**
      * @notice Updates the USD values for bonds and cash.
@@ -56,9 +56,9 @@ interface IReservesOracle {
     /**
      * @notice Checks if the reserve data is stale.
      * @return True if the data is stale, false otherwise.
-    */
+     */
     function isStale() external view returns (bool);
-    
+
     /**
      * @notice Gets the timestamp of the last update.
      * @return The timestamp of the last update.

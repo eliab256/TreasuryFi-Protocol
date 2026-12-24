@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import { LinkTokenInterface } from '@chainlink/contracts/src/v0.8/shared/interfaces/LinkTokenInterface.sol';
+import {LinkTokenInterface} from "@chainlink/contracts/src/v0.8/shared/interfaces/LinkTokenInterface.sol";
 
 struct RegistrationParams {
     string name;
@@ -15,6 +15,7 @@ struct RegistrationParams {
     bytes offchainConfig;
     uint96 amount;
 }
+
 interface AutomationRegistrarInterface {
     function registerUpkeep(RegistrationParams calldata requestParams) external returns (uint256);
 }
@@ -70,14 +71,14 @@ contract AutomationRegistration {
         // 3. Prepare registration parameters
         RegistrationParams memory params = RegistrationParams({
             name: name,
-            encryptedEmail: hex'', // empty
+            encryptedEmail: hex"", // empty
             upkeepContract: upkeepContract,
             gasLimit: gasLimit,
             adminAddress: adminAddress,
             triggerType: 0, // 0 = Conditional, 1 = Log trigger
-            checkData: hex'', // empty 
-            triggerConfig: hex'', // empty
-            offchainConfig: hex'', // empty
+            checkData: hex"", // empty
+            triggerConfig: hex"", // empty
+            offchainConfig: hex"", // empty
             amount: fundingAmount
         });
 

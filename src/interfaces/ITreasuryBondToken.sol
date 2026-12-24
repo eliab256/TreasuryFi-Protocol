@@ -6,15 +6,15 @@ import {IERC3643} from "./IERC3643.sol";
 import {IRiskManager} from "./IRiskManager.sol";
 import {IUsdcUsdConverter} from "./IUsdcUsdConverter.sol";
 
-interface ITreasuryBondToken is IERC3643 , IERC3525  , IRiskManager, IUsdcUsdConverter {
+interface ITreasuryBondToken is IERC3643, IERC3525, IRiskManager, IUsdcUsdConverter {
     // ------ Events ------
     event PositionOpened(
         address indexed owner,
         uint256 indexed tokenId,
         uint256 indexed slot,
-        uint256 usdcDeposited,         
-        uint256 valueMinted,      
-        uint256 entryNAV      
+        uint256 usdcDeposited,
+        uint256 valueMinted,
+        uint256 entryNAV
     );
     event PositionClosed(
         address indexed owner,
@@ -29,7 +29,7 @@ interface ITreasuryBondToken is IERC3643 , IERC3525  , IRiskManager, IUsdcUsdCon
         uint256 indexed tokenId,
         uint256 indexed slot,
         uint256 valueBurned,
-        uint256 valueRemaining,  // used on partial only
+        uint256 valueRemaining, // used on partial only
         uint256 usdcPayout,
         uint256 exitNAV
     );
@@ -104,8 +104,8 @@ interface ITreasuryBondToken is IERC3643 , IERC3525  , IRiskManager, IUsdcUsdCon
      * @param _value The value to deposit for the new position in USDC.
      * @return newTokenId The ID of the newly minted token.
      */
-    function openNewPosition(address _mintTo, uint256 _slot, uint256 _value) external returns(uint256 newTokenId);
-    
+    function openNewPosition(address _mintTo, uint256 _slot, uint256 _value) external returns (uint256 newTokenId);
+
     /**
      * @notice Closes an entire existing position by burning the token and paying out USDC.
      * @param _tokenId The ID of the token representing the position to close.
@@ -151,9 +151,12 @@ interface ITreasuryBondToken is IERC3643 , IERC3525  , IRiskManager, IUsdcUsdCon
     function getClaimableYieldInUsdc(uint256 _tokenId) external view returns (uint256);
     function getMinimumDepositAmount() external view returns (uint256);
     function assertSolvency() external view;
-    function getNextRedemptionWindow(uint256 _slot) external view returns (uint256 nextWindowOpen, uint256 windowDuration);
+    function getNextRedemptionWindow(uint256 _slot)
+        external
+        view
+        returns (uint256 nextWindowOpen, uint256 windowDuration);
 
-    /** 
+    /**
      * @notice Forces the transfer of a token from one wallet to another on behalf of a regulatory authority.
      * @dev Bypasses standard compliance checks (frozen sender/receiver, paused state).
      *      The receiver must still be a verified identity in the IdentityRegistry.
@@ -165,5 +168,5 @@ interface ITreasuryBondToken is IERC3643 , IERC3525  , IRiskManager, IUsdcUsdCon
      * @return bool true if successful.
      */
     function forceTransfer(address _from, address _to, uint256 _tokenId) external returns (bool);
- }
+}
 

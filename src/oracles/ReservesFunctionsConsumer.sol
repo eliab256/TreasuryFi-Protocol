@@ -8,8 +8,6 @@ import {IReservesOracle} from "../interfaces/IReservesOracle.sol";
 import {IReservesFunctionsConsumer} from "../interfaces/IReservesFunctionsConsumer.sol";
 
 contract ReservesFunctionsConsumer is IReservesFunctionsConsumer, FunctionsClient, AccessControl {
-
-    
     using FunctionsRequest for FunctionsRequest.Request;
 
     bytes32 public constant AUTOMATION_ROLE = keccak256("AUTOMATION_ROLE");
@@ -23,14 +21,12 @@ contract ReservesFunctionsConsumer is IReservesFunctionsConsumer, FunctionsClien
     bytes internal s_lastError;
     uint64 internal s_subscriptionId;
 
-    constructor(
-        address _router,
-        bytes32 _donID,
-        uint32 _gasLimit,
-        address _oracle,
-        address _admin
-    ) FunctionsClient(_router) {
-        if (_oracle == address(0) || _admin == address(0) || _router == address(0)) revert ReservesFunctionsConsumer__ZeroAddress();
+    constructor(address _router, bytes32 _donID, uint32 _gasLimit, address _oracle, address _admin)
+        FunctionsClient(_router)
+    {
+        if (_oracle == address(0) || _admin == address(0) || _router == address(0)) {
+            revert ReservesFunctionsConsumer__ZeroAddress();
+        }
         i_donID = _donID;
         i_gasLimit = _gasLimit;
         i_oracle = _oracle;
@@ -47,25 +43,13 @@ contract ReservesFunctionsConsumer is IReservesFunctionsConsumer, FunctionsClien
     // ----------------------------
     // JS SOURCE (NORMALIZATION LAYER)
     // ----------------------------
-    string internal constant source =
-        'const url="https://your-spv.vercel.app/api/usdValues";'
-        "const r=await Functions.makeHttpRequest({url});"
-        "if(r.error)throw Error('SPV fail');"
-        "const d=r.data.data;"
+    string internal constant source = 'const url="https://your-spv.vercel.app/api/usdValues";'
+        "const r=await Functions.makeHttpRequest({url});" "if(r.error)throw Error('SPV fail');" "const d=r.data.data;"
         "const sig=r.data.signature;"
-        "function c(v){const p=v.split('.');return BigInt(p[0]+((p[1]||'00')+'00').slice(0,2));}"
-        "const bond=["
-        "c(d.usdValue_by_bucket['2Y']),"
-        "c(d.usdValue_by_bucket['5Y']),"
-        "c(d.usdValue_by_bucket['10Y']),"
-        "c(d.usdValue_by_bucket['30Y'])"
-        "];"
-        "const cash=["
-        "c(d.cash_usd_by_bucket['2Y']),"
-        "c(d.cash_usd_by_bucket['5Y']),"
-        "c(d.cash_usd_by_bucket['10Y']),"
-        "c(d.cash_usd_by_bucket['30Y'])"
-        "];"
+        "function c(v){const p=v.split('.');return BigInt(p[0]+((p[1]||'00')+'00').slice(0,2));}" "const bond=["
+        "c(d.usdValue_by_bucket['2Y'])," "c(d.usdValue_by_bucket['5Y'])," "c(d.usdValue_by_bucket['10Y']),"
+        "c(d.usdValue_by_bucket['30Y'])" "];" "const cash=[" "c(d.cash_usd_by_bucket['2Y']),"
+        "c(d.cash_usd_by_bucket['5Y'])," "c(d.cash_usd_by_bucket['10Y'])," "c(d.cash_usd_by_bucket['30Y'])" "];"
         "return Functions.encodeAbi(['uint256[4]','uint256[4]','uint256','bytes'],[bond,cash,d.timestamp,sig]);";
 
     /// @dev Inherited from IReservesFunctionsConsumer. See interface for details.
@@ -81,21 +65,12 @@ contract ReservesFunctionsConsumer is IReservesFunctionsConsumer, FunctionsClien
         FunctionsRequest.Request memory req;
         req.initializeRequestForInlineJavaScript(source);
 
-        s_lastRequestId = _sendRequest(
-            req.encodeCBOR(),
-            s_subscriptionId,
-            i_gasLimit,
-            i_donID
-        );
+        s_lastRequestId = _sendRequest(req.encodeCBOR(), s_subscriptionId, i_gasLimit, i_donID);
 
         return s_lastRequestId;
     }
 
-    function _fulfillRequest(
-        bytes32 requestId,
-        bytes memory response,
-        bytes memory err
-    ) internal override {
+    function _fulfillRequest(bytes32 requestId, bytes memory response, bytes memory err) internal override {
         // 1. Validate the request ID, if doesn't match the last request ID, revert with an error
         if (requestId != s_lastRequestId) revert ReservesFunctionsConsumer__UnexpectedRequestID(requestId);
 
@@ -106,28 +81,18 @@ contract ReservesFunctionsConsumer is IReservesFunctionsConsumer, FunctionsClien
 
         // 2. If there is no error, decode the response and update the oracle with the new values
         if (err.length == 0) {
-            (
-                uint256[4] memory bond,
-                uint256[4] memory cash,
-                uint256 ts,
-                bytes memory signature
-            ) = abi.decode(response, (uint256[4], uint256[4], uint256, bytes));
+            (uint256[4] memory bond, uint256[4] memory cash, uint256 ts, bytes memory signature) =
+                abi.decode(response, (uint256[4], uint256[4], uint256, bytes));
 
-            // 3. Validate the response format, if the bond or cash arrays don't have exactly 4 elements, 
+            // 3. Validate the response format, if the bond or cash arrays don't have exactly 4 elements,
             //    revert with an error
             if (bond.length != 4 || cash.length != 4) revert ReservesFunctionsConsumer__InvalidArrayLength();
 
             timestamp = ts;
 
-            // 4. Try to call the oracle's update function with the new values, 
+            // 4. Try to call the oracle's update function with the new values,
             //    if it reverts, catch the error and continue without reverting
-            try IReservesOracle(i_oracle).updateUsdValues(
-                bond,
-                cash,
-                ts,
-                signature,
-                err
-            ) {}
+            try IReservesOracle(i_oracle).updateUsdValues(bond, cash, ts, signature, err) {}
             catch (bytes memory oracleErr) {
                 emit OracleUpdateFailed(requestId, oracleErr);
             }
@@ -145,6 +110,7 @@ contract ReservesFunctionsConsumer is IReservesFunctionsConsumer, FunctionsClien
     function getLastResponse() external view returns (bytes memory) {
         return s_lastResponse;
     }
+
     /// @dev Inherited from IReservesFunctionsConsumer. See interface for details.
     function getLastError() external view returns (bytes memory) {
         return s_lastError;

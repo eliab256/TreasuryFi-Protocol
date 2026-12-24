@@ -10,15 +10,14 @@ import {IBaseAutomation} from "../interfaces/IBaseAutomation.sol";
  * Implements the common upkeep check and perform logic for all automation contracts.
  */
 abstract contract BaseAutomation is IBaseAutomation, AccessControl {
-    bytes32 public constant AUTOMATION_ROLE =
-        keccak256("AUTOMATION_ROLE");
+    bytes32 public constant AUTOMATION_ROLE = keccak256("AUTOMATION_ROLE");
 
     uint256 internal constant GRACE_PERIOD = 6 hours;
     uint256 internal constant INTERVAL = 24 hours;
 
     address private s_chainlinkForwarder;
     uint256 private s_upkeepId;
-   
+
     uint256 internal s_lastUpkeep;
 
     constructor(address initialAdmin) {
@@ -27,9 +26,7 @@ abstract contract BaseAutomation is IBaseAutomation, AccessControl {
     }
 
     /// @dev Inherited from IBaseAutomation. See interface for details.
-    function setChainlinkForwarder(
-        address _chainlinkForwarder
-    ) external onlyRole(DEFAULT_ADMIN_ROLE) {
+    function setChainlinkForwarder(address _chainlinkForwarder) external onlyRole(DEFAULT_ADMIN_ROLE) {
         if (_chainlinkForwarder == address(0)) revert BaseAutomation__InvalidForwarderAddress();
 
         if (s_chainlinkForwarder != address(0)) {
@@ -40,9 +37,7 @@ abstract contract BaseAutomation is IBaseAutomation, AccessControl {
     }
 
     /// @dev Inherited from IBaseAutomation. See interface for details.
-    function setUpkeepId(
-        uint256 _upkeepId
-    ) external onlyRole(DEFAULT_ADMIN_ROLE) {
+    function setUpkeepId(uint256 _upkeepId) external onlyRole(DEFAULT_ADMIN_ROLE) {
         if (_upkeepId == 0) revert BaseAutomation__InvalidUpkeepId();
 
         if (s_upkeepId != 0) {
@@ -54,10 +49,8 @@ abstract contract BaseAutomation is IBaseAutomation, AccessControl {
     /**
      * @notice Checks if upkeep is needed based on the interval and last upkeep time
      * @dev Inherited from IBaseAutomation. See interface for details.
-     */ 
-    function checkUpkeep(
-        bytes calldata
-    ) public view override returns (bool upkeepNeeded, bytes memory) {
+     */
+    function checkUpkeep(bytes calldata) public view override returns (bool upkeepNeeded, bytes memory) {
         upkeepNeeded = block.timestamp >= (s_lastUpkeep + INTERVAL);
         return (upkeepNeeded, "");
     }
@@ -69,13 +62,12 @@ abstract contract BaseAutomation is IBaseAutomation, AccessControl {
      * - After grace period: owner or Chainlink Automation can call
      */
     function performUpkeep(bytes calldata performData) external override onlyRole(AUTOMATION_ROLE) {
-        (bool upkeepNeeded, ) = checkUpkeep(performData);
+        (bool upkeepNeeded,) = checkUpkeep(performData);
         if (!upkeepNeeded) {
             revert BaseAutomation__UpkeepNotNeeded();
         }
 
-        bool withinGracePeriod = block.timestamp <
-            (s_lastUpkeep + GRACE_PERIOD + INTERVAL);
+        bool withinGracePeriod = block.timestamp < (s_lastUpkeep + GRACE_PERIOD + INTERVAL);
 
         if (withinGracePeriod) {
             // During grace period: only Chainlink Automation can call
@@ -109,7 +101,7 @@ abstract contract BaseAutomation is IBaseAutomation, AccessControl {
     /// @dev Inherited from IBaseAutomation. See interface for details.
     function getGracePeriod() external pure returns (uint256) {
         return GRACE_PERIOD;
-    } 
+    }
 
     /// @dev Inherited from IBaseAutomation. See interface for details.
     function getUpkeepId() external view returns (uint256) {
@@ -125,7 +117,7 @@ abstract contract BaseAutomation is IBaseAutomation, AccessControl {
     function getLastUpkeep() external view returns (uint256) {
         return s_lastUpkeep;
     }
-    
+
     /// @dev Inherited from IBaseAutomation. See interface for details.
     function getAllUpkeepInfo() external view returns (uint256 interval, uint256 gracePeriod, uint256 lastUpkeep) {
         return (INTERVAL, GRACE_PERIOD, s_lastUpkeep);

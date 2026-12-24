@@ -38,10 +38,8 @@ abstract contract CodeConstants {
     address public constant POLYGON_AMOY_FUNCIONS_ROUTER = 0xC22a79eBA640940ABB6dF0f7982cc119578E11De;
 
     //Chainlink DON IDs
-    bytes32 public constant ETH_SEPOLIA_DON_ID = 
-     0x66756e2d657468657265756d2d7365706f6c69612d3100000000000000000000;
-    bytes32 public constant POLYGON_AMOY_DON_ID = 
-        0x66756e2d706f6c79676f6e2d616d6f792d310000000000000000000000000000;
+    bytes32 public constant ETH_SEPOLIA_DON_ID = 0x66756e2d657468657265756d2d7365706f6c69612d3100000000000000000000;
+    bytes32 public constant POLYGON_AMOY_DON_ID = 0x66756e2d706f6c79676f6e2d616d6f792d310000000000000000000000000000;
 
     // USDC contract addresses
     address public constant ETH_SEPOLIA_USDC_CONTRACT = 0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238;
@@ -68,5 +66,4 @@ abstract contract CodeConstants {
     // Deployer addresses
     // for sepolia and polygon amoy, the deployer address will be read from an environment variable in HelperConfig
     address public constant ANVIL_DEPLOYER_ADDRESS = 0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38; // account 0 in Anvil default accounts
-
 }

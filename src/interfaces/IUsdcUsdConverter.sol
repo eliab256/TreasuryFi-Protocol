@@ -2,7 +2,6 @@
 pragma solidity ^0.8.0;
 
 interface IUsdcUsdConverter {
-
     // --- Errors ---
     error UsdcUsdConverter__UsdcPriceFeedNotAvailable();
     error UsdcUsdConverter__UsdcPriceFeedRoundStale();

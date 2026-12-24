@@ -40,14 +40,14 @@ contract LocalDeployProtocolTest is Test {
         deployProtocolScript = new DeployProtocol();
 
         (
-            treasuryBondToken, 
-            treasury, 
-            bondOracle, 
-            reservesOracle, 
-            bondAutomation, 
-            reservesAutomation, 
-            bondFunctionsConsumer, 
-            reservesFunctionsConsumer, 
+            treasuryBondToken,
+            treasury,
+            bondOracle,
+            reservesOracle,
+            bondAutomation,
+            reservesAutomation,
+            bondFunctionsConsumer,
+            reservesFunctionsConsumer,
             updateRiskManagerAutomation,
             helperConfig,
             deployer,
@@ -72,14 +72,14 @@ contract LocalDeployProtocolTest is Test {
         // Check constructor settings
         assert(treasuryBondToken.hasRole(treasuryBondToken.OWNER_ROLE(), deployer));
         assert(treasuryBondToken.hasRole(treasuryBondToken.UPDATE_RISK_MANAGER_VALUES_ROLE(), deployer));
-        assert(treasuryBondToken.hasRole(treasuryBondToken.AUTOMATION_TRIGGERER_ROLE(), deployer)); 
-        assert(treasuryBondToken.hasRole(treasuryBondToken.UPDATE_RISK_MANAGER_VALUES_ROLE(), deployer)); 
+        assert(treasuryBondToken.hasRole(treasuryBondToken.AUTOMATION_TRIGGERER_ROLE(), deployer));
+        assert(treasuryBondToken.hasRole(treasuryBondToken.UPDATE_RISK_MANAGER_VALUES_ROLE(), deployer));
         // assert(treasuryBondToken.hasRole(treasuryBondToken.FEES_MANAGER_ROLE(),
         //      helperConfig.getActiveNetworkConfig().feesCollector));
     }
 
     function test_ERC3643AndERC3525ConstructorSettings() public {
-         assert(treasuryBondToken.hasRole(treasuryBondToken.DEFAULT_ADMIN_ROLE(), deployer));
+        assert(treasuryBondToken.hasRole(treasuryBondToken.DEFAULT_ADMIN_ROLE(), deployer));
         assert(treasuryBondToken.hasRole(treasuryBondToken.PAUSER_ROLE(), deployer));
         assert(treasuryBondToken.hasRole(treasuryBondToken.FREEZER_ROLE(), deployer));
         assert(treasuryBondToken.hasRole(treasuryBondToken.RECOVERY_ROLE(), deployer));
@@ -128,8 +128,12 @@ contract LocalDeployProtocolTest is Test {
 
     function test_UpdateRiskManagerAutomationConstructorSettings() public {
         assertEq(updateRiskManagerAutomation.hasRole(updateRiskManagerAutomation.DEFAULT_ADMIN_ROLE(), deployer), true);
-        assertEq(updateRiskManagerAutomation.hasRole(
-            updateRiskManagerAutomation.AUTOMATION_ROLE(), address(treasuryBondToken)), true);
+        assertEq(
+            updateRiskManagerAutomation.hasRole(
+                updateRiskManagerAutomation.AUTOMATION_ROLE(), address(treasuryBondToken)
+            ),
+            true
+        );
         assertEq(updateRiskManagerAutomation.getTokenContract(), address(treasuryBondToken));
         assertEq(updateRiskManagerAutomation.getReservesOracle(), address(reservesOracle));
         assertEq(updateRiskManagerAutomation.getBondOracle(), address(bondOracle));
@@ -146,14 +150,16 @@ contract LocalDeployProtocolTest is Test {
         assertEq(bondFunctionsConsumer.hasRole(bondFunctionsConsumer.AUTOMATION_ROLE(), address(bondAutomation)), true);
     }
 
-
     function test_ReservesFunctionsConsumerConstructorSettings() public {
         assertEq(reservesFunctionsConsumer.hasRole(reservesFunctionsConsumer.DEFAULT_ADMIN_ROLE(), deployer), true);
         assertEq(reservesFunctionsConsumer.getOracle(), address(reservesOracle));
         assertEq(reservesFunctionsConsumer.getDonID(), helperConfig.getActiveNetworkConfig().donId);
         assertEq(reservesFunctionsConsumer.getGasLimit(), helperConfig.getActiveNetworkConfig().gasLimit);
         assertEq(reservesFunctionsConsumer.getRouter(), helperConfig.getActiveNetworkConfig().functionsRouter);
-        assertEq(reservesFunctionsConsumer.hasRole(reservesFunctionsConsumer.AUTOMATION_ROLE(), address(reservesAutomation)), true);
+        assertEq(
+            reservesFunctionsConsumer.hasRole(reservesFunctionsConsumer.AUTOMATION_ROLE(), address(reservesAutomation)),
+            true
+        );
     }
 
     function test_BondOracleConstructorSettings() public {
@@ -169,9 +175,11 @@ contract LocalDeployProtocolTest is Test {
 
     function test_TreasuryConstructorSettings() public {
         assertEq(treasury.hasRole(treasury.DEFAULT_ADMIN_ROLE(), deployer), true);
-        assertEq(treasury.hasRole(treasury.FEES_COLLECTOR_ROLE(), helperConfig.getActiveNetworkConfig().feesCollector), true);
+        assertEq(
+            treasury.hasRole(treasury.FEES_COLLECTOR_ROLE(), helperConfig.getActiveNetworkConfig().feesCollector), true
+        );
         assertEq(treasury.hasRole(treasury.LIQUIDITY_DEPOSITOR_ROLE(), deployer), true);
         assertEq(treasury.getUsdcAddress(), helperConfig.getActiveNetworkConfig().usdcAddress);
-        assertEq(treasury.hasRole(treasury.TOKEN_CONTRACT_ROLE(),  address(treasuryBondToken)), true);
+        assertEq(treasury.hasRole(treasury.TOKEN_CONTRACT_ROLE(), address(treasuryBondToken)), true);
     }
 }

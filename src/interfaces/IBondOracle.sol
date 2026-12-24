@@ -11,11 +11,7 @@ interface IBondOracle {
     error BondOracle__ConsumerAlreadySet();
 
     event YieldUpdated(
-        uint256 twoYearYield,
-        uint256 fiveYearYield,
-        uint256 tenYearYield,
-        uint256 thirtyYearYield,
-        uint256 timestamp
+        uint256 twoYearYield, uint256 fiveYearYield, uint256 tenYearYield, uint256 thirtyYearYield, uint256 timestamp
     );
     event YieldUpdateFailed(bytes err);
     event ConsumerSet(address indexed consumer);
@@ -25,7 +21,7 @@ interface IBondOracle {
      * @dev Reverts if data is stale or slot is invalid
      * @param slot The slot for which to return the yield
      * @return The yield for the given slot
-     */ 
+     */
     function getYield(uint256 slot) external view returns (uint256);
 
     /**
@@ -37,7 +33,7 @@ interface IBondOracle {
 
     /**
      * @notice Function to update the yields for all slots at once
-     * @dev Only callable by the authorized FunctionsConsumer contract. 
+     * @dev Only callable by the authorized FunctionsConsumer contract.
      * @dev Emits YieldUpdated event on success or YieldUpdateFailed on failure.
      * @param values An array containing the new yields for the 2Y, 5Y, 10Y, and 30Y bonds in that order.
      * @param timestamp The timestamp of when the data was fetched.
@@ -60,7 +56,7 @@ interface IBondOracle {
     /**
      * @notice Returns the address of the FunctionsConsumer contract authorized to update yields
      * @return The address of the FunctionsConsumer contract
-     */ 
+     */
     function getFunctionsConsumer() external view returns (address);
 
     /**
@@ -69,5 +65,4 @@ interface IBondOracle {
      * @param _consumer The address of the BondFunctionsConsumer contract.
      */
     function setFunctionsConsumer(address _consumer) external;
-
 }

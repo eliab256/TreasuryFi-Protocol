@@ -9,17 +9,16 @@ import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {IERC3643} from "../interfaces/IERC3643.sol";
 
 /**
-    * @title ERC3643 base implementation for ERC3525 tokens with onchain compliance and identity registry integration
-    * @author Eliab B. (@eliab256)
-    * @notice This contract provides the core ERC3643 functionality, including identity registry integration, 
-    *         compliance contract binding, pausing, freezing and recovery mechanisms. It is designed to be inherited 
-    *         by the specific token implementations.
+ * @title ERC3643 base implementation for ERC3525 tokens with onchain compliance and identity registry integration
+ * @author Eliab B. (@eliab256)
+ * @notice This contract provides the core ERC3643 functionality, including identity registry integration,
+ *         compliance contract binding, pausing, freezing and recovery mechanisms. It is designed to be inherited
+ *         by the specific token implementations.
  */
 abstract contract ERC3643 is IERC3643, AccessControl {
-
-     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
-     bytes32 public constant FREEZER_ROLE = keccak256("FREEZER_ROLE");
-     bytes32 public constant RECOVERY_ROLE = keccak256("RECOVERY_ROLE");
+    bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
+    bytes32 public constant FREEZER_ROLE = keccak256("FREEZER_ROLE");
+    bytes32 public constant RECOVERY_ROLE = keccak256("RECOVERY_ROLE");
 
     /// @dev Token information
     /// @dev  decimals inherit from erc3525
@@ -49,13 +48,15 @@ abstract contract ERC3643 is IERC3643, AccessControl {
         address _onchainID,
         address _identityRegistry,
         address _compliance
-    )  {
+    ) {
         if (bytes(_name).length == 0) revert ERC3643__InvalidName();
-        if (bytes(_symbol).length == 0)
+        if (bytes(_symbol).length == 0) {
             revert ERC3643__InvalidSymbol();
-        if (_decimals == 0 || _decimals > 18)
+        }
+        if (_decimals == 0 || _decimals > 18) {
             revert ERC3643__InvalidDecimals();
-        if( _identityRegistry == address(0)){
+        }
+        if (_identityRegistry == address(0)) {
             revert ERC3643__ZeroAddress();
         }
 
@@ -72,15 +73,16 @@ abstract contract ERC3643 is IERC3643, AccessControl {
     /**
      * @dev Internal implementation. Public accessor with access control is exposed in TreasuryBondToken as `setIdentityRegistry`.
      */
-    function _setIdentityRegistry(
-        address _identityRegistry
-    ) internal {
-         if (_identityRegistry == address(0)) revert ERC3643__ZeroAddress();
+    function _setIdentityRegistry(address _identityRegistry) internal {
+        if (_identityRegistry == address(0)) revert ERC3643__ZeroAddress();
         s_tokenIdentityRegistry = IIdentityRegistry(_identityRegistry);
         emit IdentityRegistryAdded(_identityRegistry);
     }
 
-    function _setNameAndSymbol(string calldata _name, string calldata _symbol) internal returns (string memory name, string memory symbol) {
+    function _setNameAndSymbol(string calldata _name, string calldata _symbol)
+        internal
+        returns (string memory name, string memory symbol)
+    {
         if (bytes(_name).length == 0) revert ERC3643__InvalidName();
         if (bytes(_symbol).length == 0) revert ERC3643__InvalidSymbol();
         emit UpdatedTokenInformation(_name, _symbol, valueDecimals(), TOKEN_VERSION, s_tokenOnchainID);
@@ -110,11 +112,10 @@ abstract contract ERC3643 is IERC3643, AccessControl {
         }
     }
 
-    function _recoveryAddress(
-    address _lostWallet,
-    address _newWallet,
-    address _investorOnchainID
-    ) internal  returns (bool) {
+    function _recoveryAddress(address _lostWallet, address _newWallet, address _investorOnchainID)
+        internal
+        returns (bool)
+    {
         // Checks if the new wallet is different from the lost one and not already verified in the identity registry
         if (_newWallet == _lostWallet) revert ERC3643__RecoveryNotPossible();
         if (s_tokenIdentityRegistry.isVerified(_newWallet)) revert ERC3643__RecoveryNotPossible();
@@ -130,9 +131,7 @@ abstract contract ERC3643 is IERC3643, AccessControl {
         // 1. Register the new wallet BEFORE the transfer
         //    so _beforeValueTransfer finds newWallet as verified
         s_tokenIdentityRegistry.registerIdentity(
-            _newWallet,
-            investorOnchainID,
-            s_tokenIdentityRegistry.investorCountry(_lostWallet)
+            _newWallet, investorOnchainID, s_tokenIdentityRegistry.investorCountry(_lostWallet)
         );
 
         // 2. Recovery flag: bypasses the SenderFrozen check in _beforeValueTransfer
@@ -141,7 +140,8 @@ abstract contract ERC3643 is IERC3643, AccessControl {
         // 3. Delegate the transfer of tokens (ERC3525 logic) to the child contract
         try this._executeRecoveryTransferExternal(_lostWallet, _newWallet) {
         // recovery succeeded
-        } catch {
+        }
+        catch {
             s_recovering = false;
             //Cleanup of the registration done above if the transfer fails, to avoid leaving an orphan identity in the registry
             s_tokenIdentityRegistry.deleteIdentity(_newWallet);
@@ -149,7 +149,7 @@ abstract contract ERC3643 is IERC3643, AccessControl {
         }
 
         s_recovering = false;
-        
+
         // 4. Propagate the freeze at wallet level if present
         if (s_frozenWallets[_lostWallet]) {
             _setAddressFrozen(_newWallet, true);
@@ -164,17 +164,11 @@ abstract contract ERC3643 is IERC3643, AccessControl {
     }
 
     /// @dev Override in TreasuryBondToken to implement ERC3525 transfer
-    function _executeRecoveryTransfer(
-        address lostWallet,
-        address newWallet
-    ) internal virtual;
+    function _executeRecoveryTransfer(address lostWallet, address newWallet) internal virtual;
 
     /// @dev Public wrapper required for try/catch in recoveryAddress.
     /// Override in child contract with the actual implementation.
-    function _executeRecoveryTransferExternal(
-        address lostWallet,
-        address newWallet
-    ) external virtual;
+    function _executeRecoveryTransferExternal(address lostWallet, address newWallet) external virtual;
 
     /**
      * @dev Internal implementation. Public accessor with access control is exposed in TreasuryBondToken as `pause`.
@@ -194,7 +188,6 @@ abstract contract ERC3643 is IERC3643, AccessControl {
         emit Unpaused(msg.sender);
     }
 
-
     /**
      * @dev Internal implementation. Public accessor with access control is exposed in TreasuryBondToken as `setAddressFrozen`.
      */
@@ -208,7 +201,7 @@ abstract contract ERC3643 is IERC3643, AccessControl {
      * @dev Internal implementation. Public accessor with access control is exposed in TreasuryBondToken as `freezePartialTokens`.
      */
     function _freezePartialToken(uint256 _tokenId, uint256 _amount) internal {
-        uint256 tokenValue  = balanceOf(_tokenId);        // Token value
+        uint256 tokenValue = balanceOf(_tokenId); // Token value
         uint256 frozenValue = s_frozenValues[_tokenId];
 
         if (tokenValue < frozenValue + _amount) {
@@ -259,39 +252,39 @@ abstract contract ERC3643 is IERC3643, AccessControl {
         uint256 _fromTokenId,
         uint256 _toTokenId,
         uint256 _slot,
-        uint256 _value) internal virtual {
-            // Forced transfers bypass the paused check: regulatory actions must remain executable even when the token is paused.
-            if (!s_forcedTransfer) _whenNotPaused();
-            if(_from != address(0)){
-                if(! s_tokenIdentityRegistry.isVerified(_from)){
-                    revert ERC3643__SenderNotVerified();
-                }
-                // Both s_recovering (address-recovery) and s_forcedTransfer bypass the frozen-sender check.
-                if (!s_recovering && !s_forcedTransfer && s_frozenWallets[_from]) {
-                    revert ERC3643__SenderFrozen();
-                }
-                // Check that the value being transferred does not exceed the unfrozen balance of the source token.
-                // s_forcedTransfer bypasses this: forceTransfer() unfreezed the token before calling.
-                // s_recovering bypasses this: recoveryAddress() transfers full token ownership and frozen values follow the token.
-                if (!s_forcedTransfer && !s_recovering && _value > balanceOf(_fromTokenId) - s_frozenValues[_fromTokenId]) {
-                    revert ERC3643__AmountExceedsAvailableValue();
-                }
+        uint256 _value
+    ) internal virtual {
+        // Forced transfers bypass the paused check: regulatory actions must remain executable even when the token is paused.
+        if (!s_forcedTransfer) _whenNotPaused();
+        if (_from != address(0)) {
+            if (!s_tokenIdentityRegistry.isVerified(_from)) {
+                revert ERC3643__SenderNotVerified();
             }
-            if(_to != address(0)){
-                if(! s_tokenIdentityRegistry.isVerified(_to)){
-                    revert ERC3643__ReceiverNotVerified();
-                }
-                // Forced transfers bypass the frozen-receiver check: the regulator-designated recipient may be frozen.
-                if (!s_forcedTransfer && s_frozenWallets[_to]){
-                    revert ERC3643__ReceiverFrozen();   
-                }
-              
+            // Both s_recovering (address-recovery) and s_forcedTransfer bypass the frozen-sender check.
+            if (!s_recovering && !s_forcedTransfer && s_frozenWallets[_from]) {
+                revert ERC3643__SenderFrozen();
             }
+            // Check that the value being transferred does not exceed the unfrozen balance of the source token.
+            // s_forcedTransfer bypasses this: forceTransfer() unfreezed the token before calling.
+            // s_recovering bypasses this: recoveryAddress() transfers full token ownership and frozen values follow the token.
+            if (!s_forcedTransfer && !s_recovering && _value > balanceOf(_fromTokenId) - s_frozenValues[_fromTokenId]) {
+                revert ERC3643__AmountExceedsAvailableValue();
+            }
+        }
+        if (_to != address(0)) {
+            if (!s_tokenIdentityRegistry.isVerified(_to)) {
+                revert ERC3643__ReceiverNotVerified();
+            }
+            // Forced transfers bypass the frozen-receiver check: the regulator-designated recipient may be frozen.
+            if (!s_forcedTransfer && s_frozenWallets[_to]) {
+                revert ERC3643__ReceiverFrozen();
+            }
+        }
     }
 
-//////////////////////////////////////////////////////////////
-//////////////// EXTERNAL ADMIN HOOKS ////////////////////////
-//////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////
+    //////////////// EXTERNAL ADMIN HOOKS ////////////////////////
+    //////////////////////////////////////////////////////////////
 
     /**
      * @dev balanceOf function overloaded to support both address and tokenId queries for ERC3643 and ERC3525 compatibility
@@ -309,5 +302,4 @@ abstract contract ERC3643 is IERC3643, AccessControl {
     function valueDecimals() public view virtual returns (uint8);
     function name() public view virtual returns (string memory);
     function symbol() public view virtual returns (string memory);
-
 }

@@ -12,18 +12,16 @@ import {IIdentityRegistry} from "@t-rex/registry/interface/IIdentityRegistry.sol
  *      The concrete token contract (TreasuryBondToken) overrides these functions with access-controlled wrappers.
  */
 interface IERC3643 {
-
     // --- Events ---
     event IdentityRegistryAdded(address indexed identityRegistry);
     event AddressFrozen(address indexed wallet, bool indexed frozen, address indexed owner);
     event TokenValueFrozen(uint256 indexed tokenId, uint256 amount);
     event TokenValueUnfrozen(uint256 indexed tokenId, uint256 amount);
     event ComplianceAdded(address indexed compliance);
-    event Paused(address indexed account); 
-    event Unpaused(address indexed account); 
-    event UpdatedTokenInformation(string name, string symbol, uint8 decimals, string version, address onchainID); 
+    event Paused(address indexed account);
+    event Unpaused(address indexed account);
+    event UpdatedTokenInformation(string name, string symbol, uint8 decimals, string version, address onchainID);
     event RecoverySuccess(address indexed lostWallet, address indexed newWallet, address indexed investorOnchainID);
-
 
     // --- Custom error ---
     error ERC3643__InvalidName();

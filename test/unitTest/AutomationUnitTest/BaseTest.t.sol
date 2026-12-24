@@ -6,24 +6,22 @@ import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol"
 import {MockBondFunctionsConsumer} from "../../mocks/MockBondFunctionsConsumer.sol";
 import {MockReservesFunctionsConsumer} from "../../mocks/MockReservesFunctionsConsumer.sol";
 
-
 abstract contract BaseTest is Test {
-
-    address internal ADMIN   = makeAddr("admin");
-    address internal NON_ADMIN  = makeAddr("nonAdmin");
+    address internal ADMIN = makeAddr("admin");
+    address internal NON_ADMIN = makeAddr("nonAdmin");
     address internal CHAINLINK_FORWARDER = makeAddr("chainlinkForwarder");
 
     // ─── Protocol constants (must mirror the production values) ───────────────
-    uint256 internal constant INTERVAL     = 1 days;   // passed to constructors
-    uint256 internal constant GRACE_PERIOD = 6 hours;  // hard-coded in BaseAutomation
-    uint256 internal constant UPKEEP_ID   = 42;
+    uint256 internal constant INTERVAL = 1 days; // passed to constructors
+    uint256 internal constant GRACE_PERIOD = 6 hours; // hard-coded in BaseAutomation
+    uint256 internal constant UPKEEP_ID = 42;
 
     // ─── Mocks ────────────────────────────────────────────────────────────────
-    MockBondFunctionsConsumer    internal mockBondConsumer;
+    MockBondFunctionsConsumer internal mockBondConsumer;
     MockReservesFunctionsConsumer internal mockReservesConsumer;
 
     function setUp() public virtual {
-        mockBondConsumer    = new MockBondFunctionsConsumer();
+        mockBondConsumer = new MockBondFunctionsConsumer();
         mockReservesConsumer = new MockReservesFunctionsConsumer();
     }
 
@@ -44,5 +42,4 @@ abstract contract BaseTest is Test {
     function _warpPastGracePeriod(uint256 lastUpkeepTimestamp) internal {
         vm.warp(lastUpkeepTimestamp + INTERVAL + GRACE_PERIOD + 1);
     }
-
 }

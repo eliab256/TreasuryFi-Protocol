@@ -18,10 +18,7 @@ contract ReservesAutomationTest is BaseTest {
 
     function setUp() public override {
         super.setUp();
-        reservesAutomation = new ReservesAutomation(
-            address(mockReservesConsumer),
-            ADMIN
-        );
+        reservesAutomation = new ReservesAutomation(address(mockReservesConsumer), ADMIN);
 
         DEFAULT_ADMIN_ROLE = reservesAutomation.DEFAULT_ADMIN_ROLE();
         AUTOMATION_ROLE = reservesAutomation.AUTOMATION_ROLE();
@@ -36,10 +33,7 @@ contract ReservesAutomationTest is BaseTest {
     }
 
     function test_Constructor_SetsFunctionsConsumer() public view {
-        assertEq(
-            reservesAutomation.getFunctionsConsumer(),
-            address(mockReservesConsumer)
-        );
+        assertEq(reservesAutomation.getFunctionsConsumer(), address(mockReservesConsumer));
     }
 
     function test_Constructor_InitialisesLastUpkeepToZero() public view {
@@ -64,10 +58,7 @@ contract ReservesAutomationTest is BaseTest {
     // ═══════════════════════════════════════════════════════════════════════════
 
     function test_GetFunctionsConsumer_ReturnsStoredAddress() public view {
-        assertEq(
-            reservesAutomation.getFunctionsConsumer(),
-            address(mockReservesConsumer)
-        );
+        assertEq(reservesAutomation.getFunctionsConsumer(), address(mockReservesConsumer));
     }
 
     // ═══════════════════════════════════════════════════════════════════════════

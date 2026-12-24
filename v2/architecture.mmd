@@ -1,0 +1,80 @@
+---
+config:
+  layout: dagre
+---
+flowchart TB
+    User["User"] -- Deposit USDC --> Router["Router"]
+    Router -- Direct Deposit --> TreasuryBondToken["TreasuryBondToken<br>ERC3525"]
+    Router -- Deposit via Vault --> Vault1["Vault 1<br>Asset Manager A"] & Vault2["Vault 2<br>Asset Manager B"] & VaultN["Vault N<br>Asset Manager X"]
+    Vault1 -- Buy/Sell Tokens --> TreasuryBondToken
+    Vault2 -- Buy/Sell Tokens --> TreasuryBondToken
+    VaultN -- Buy/Sell Tokens --> TreasuryBondToken
+    Treasury["Treasury"] <-- Fee Management --> TreasuryBondToken
+    TreasuryBondToken -- RiskControl --> RiskManager["RiskManager<br>(abstract contract)"]
+    TreasuryBondToken -- Convert deposit to usd --> ConversionOracle["Conversion Oracle<br>asset to feed registry"]
+    RiskManager -- Retrieves Instant Liquidty Data --> Treasury
+    RiskManager -- Retrieves Data --> YieldsOracle["YieldsOracle"] & ReservesOracle["Reserves Oracle"]
+    IdentityRegistry["IdentityRegistry<br>wallet to identity"] -- isVerified check --> TreasuryBondToken
+    ModularCompliance["ModularCompliance<br>country/cap/lock-up rules"] -- canTransfer check --> TreasuryBondToken
+    TrustedIssuers["TrustedIssuers &<br>ClaimTopicsRegistry"] -- valid claims --> IdentityRegistry
+    Vault1 -- registered as institutional holder --> IdentityRegistry
+    Vault2 -- registered as institutional holder --> IdentityRegistry
+    VaultN -- registered as institutional holder --> IdentityRegistry
+    TokenGovernanceMultiSig["TokenGovernanceMultiSig<br>token admin"] -- add/remove asset feeds --> ConversionOracle
+    TokenGovernanceMultiSig -- ownership --> TreasuryBondToken
+    TokenGovernanceMultiSig -- configure rules --> ModularCompliance
+    TokenGovernanceMultiSig -- addAgent --> IdentityRegistry
+    IdentityAgent["IdentityAgent<br>(azienda backend)"] -- registerIdentity / updateIdentity --> IdentityRegistry
+
+
+    %% --- Oracles layer ---
+    YieldsOracle -- US Yields --> USYields["US Yields Oracle<br>1,2,10,30Y chainlink"]
+    YieldsOracle -- UK Yields --> UKYields["UK Yields Oracle<br>1,2,10,30YChainlink"]
+    YieldsOracle -- Others Yields --> OthersYields["Others Yields Oracle<br>1,2,10,30Y Chainlink"]
+    YieldOracleMinimalProxy -- deploy & update --> USYields["US Yields Oracle<br>1,2,10,30Y chainlink"]
+    YieldOracleMinimalProxy -- deploy & update --> UKYields["UK Yields Oracle<br>1,2,10,30Y chainlink"]
+    YieldOracleMinimalProxy -- deploy & update --> OthersYields["Others Yields Oracle<br>1,2,10,30Y chainlink"]   
+    ReservesOracle -- Retrieve US Reserves --> USBondReserves["US Bond Reserves"]
+    ReservesOracle -- Retrieve UK Reserves --> UKBondReserves["UK Bond Reserves"]
+    ReservesOracle -- Retrieve Other Reserves --> OtherBondReserves["Other Bond Reserves"]
+    ReservesOracleMinimalProxy -- deploy & update --> USBondReserves["US Bond Reserves"]
+    ReservesOracleMinimalProxy -- deploy & update --> UKBondReserves["UK Bond Reserves"]
+    ReservesOracleMinimalProxy -- deploy & update --> OtherBondReserves["Other Bond Reserves"]
+    OracleSignerRegistry["OracleSignerRegistry<br>authorized signers whitelist"] -- "verifies EIP-712 sig" --> ReservesOracle
+    OracleGovernanceMultiSig["OracleGovernanceMultiSig<br>reserves signer governance"] -- add/remove signers --> OracleSignerRegistry
+   
+    %% --- Upgradability layer ---
+    TREXImplementationAuthority["T-REX Implementation Authority<br>(gestita da Tokeny)"] -- upgrade logic --> IdentityRegistry
+    TREXImplementationAuthority -- upgrade logic --> ModularCompliance
+    TREXImplementationAuthority -- upgrade logic --> TrustedIssuers
+    VaultBeacon["Vault Beacon<br>logica condivisa"] -- upgrade logic --> Vault1
+    VaultBeacon -- upgrade logic --> Vault2
+    VaultBeacon -- upgrade logic --> VaultN
+    TokenGovernanceMultiSig -- "upgrade (via timelock)" --> VaultBeacon
+
+    style User fill:#f0f9ff,stroke:#38bdf8
+    style Router fill:#ecfeff,stroke:#22d3ee
+    style TreasuryBondToken fill:#fff7ed,stroke:#fb923c
+    style Vault1 fill:#eef2ff,stroke:#818cf8
+    style Vault2 fill:#eef2ff,stroke:#818cf8
+    style VaultN fill:#eef2ff,stroke:#818cf8
+    style Treasury fill:#f0fdf4,stroke:#4ade80
+    style RiskManager fill:#f5f3ff,stroke:#a78bfa
+    style ConversionOracle fill:#ecfdf5,stroke:#10b981
+    style YieldsOracle fill:#fdf4ff,stroke:#e879f9
+    style ReservesOracle fill:#fef2f2,stroke:#f87171
+    style USYields fill:#fdf4ff,stroke:#e879f9
+    style UKYields fill:#fdf4ff,stroke:#e879f9
+    style EUYields fill:#fdf4ff,stroke:#e879f9
+    style USBondReserves fill:#fef2f2,stroke:#f87171
+    style UKBondReserves fill:#fef2f2,stroke:#f87171
+    style OtherBondReserves fill:#fef2f2,stroke:#f87171
+    style IdentityRegistry fill:#f5f3ff,stroke:#8b5cf6
+    style ModularCompliance fill:#f5f3ff,stroke:#8b5cf6
+    style TrustedIssuers fill:#f5f3ff,stroke:#8b5cf6
+    style OracleSignerRegistry fill:#fefce8,stroke:#eab308
+    style OracleGovernanceMultiSig fill:#fefce8,stroke:#eab308
+    style TokenGovernanceMultiSig fill:#ecfdf5,stroke:#10b981
+    style IdentityAgent fill:#f5f3ff,stroke:#8b5cf6
+    style TREXImplementationAuthority fill:#fdf2f8,stroke:#ec4899
+    style VaultBeacon fill:#fdf2f8,stroke:#ec4899

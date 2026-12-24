@@ -30,19 +30,19 @@ contract BondOracle is IBondOracle, ERC165, AccessControl {
     }
 
     /// @dev Inherited from IBondOracle. See interface for details.
-    function updateYields(
-        uint256[] memory _values,
-        uint256 _timestamp,
-        bytes memory _err
-    ) external onlyRole(UPDATER_ROLE) {
+    function updateYields(uint256[] memory _values, uint256 _timestamp, bytes memory _err)
+        external
+        onlyRole(UPDATER_ROLE)
+    {
         if (_err.length > 0) {
             emit YieldUpdateFailed(_err);
             return;
         }
 
         // already checked in the consumer contract but we add this check here for extra security.
-        if (_values.length < 4)
+        if (_values.length < 4) {
             revert BondOracle__IncompleteResponse(_values.length);
+        }
 
         s_bondYieldsResponse = BondYieldsResponse({
             twoYearYield: _values[0],
@@ -52,13 +52,7 @@ contract BondOracle is IBondOracle, ERC165, AccessControl {
             timestamp: _timestamp
         });
 
-        emit YieldUpdated(
-           _values[0],
-            _values[1],
-            _values[2],
-            _values[3],
-            _timestamp
-        );
+        emit YieldUpdated(_values[0], _values[1], _values[2], _values[3], _timestamp);
     }
 
     /// @dev Inherited from IBondOracle. See interface for details.
@@ -84,7 +78,6 @@ contract BondOracle is IBondOracle, ERC165, AccessControl {
         return (block.timestamp - _yieldTimestamp) > STALENESS_THRESHOLD;
     }
 
-
     /// @dev Inherited from IBondOracle. See interface for details.
     function getAllYields() external view returns (BondYieldsResponse memory) {
         BondYieldsResponse memory yields = s_bondYieldsResponse;
@@ -107,12 +100,7 @@ contract BondOracle is IBondOracle, ERC165, AccessControl {
         return s_functionsConsumer;
     }
 
-
-    function supportsInterface(
-        bytes4 interfaceId
-    ) public view virtual override(AccessControl, ERC165) returns (bool) {
-        return
-            interfaceId == type(IBondOracle).interfaceId ||
-            super.supportsInterface(interfaceId);
+    function supportsInterface(bytes4 interfaceId) public view virtual override(AccessControl, ERC165) returns (bool) {
+        return interfaceId == type(IBondOracle).interfaceId || super.supportsInterface(interfaceId);
     }
 }

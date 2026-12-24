@@ -11,7 +11,6 @@ import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol"
  * @notice Interface for the BaseAutomation contract, defining common functions and events for Chainlink Automation contracts.
  */
 interface IBaseAutomation is AutomationCompatibleInterface, IAccessControl {
-
     // --- Errors ---
     error BaseAutomation__ChainlinkForwarderAddressAlreadySet();
     error BaseAutomation__InvalidForwarderAddress();
@@ -22,10 +21,7 @@ interface IBaseAutomation is AutomationCompatibleInterface, IAccessControl {
     error BaseAutomation__UpkeepNotNeeded();
 
     // --- Events ---
-    event ManualUpkeepExecuted(
-        address indexed executor,
-        uint256 indexed timestamp
-    );
+    event ManualUpkeepExecuted(address indexed executor, uint256 indexed timestamp);
 
     // --- Setters ---
 
@@ -69,19 +65,19 @@ interface IBaseAutomation is AutomationCompatibleInterface, IAccessControl {
      * @return The interval between upkeeps
      */
     function getInterval() external view returns (uint256);
-    
+
     /**
      * @notice Returns the timestamp of the last upkeep
      * @return The timestamp of the last upkeep
      */
     function getLastUpkeep() external view returns (uint256);
-    
+
     /**
      * @notice Returns the grace period for manual upkeep
      * @return The grace period for manual upkeep
      */
     function getGracePeriod() external pure returns (uint256);
-    
+
     /**
      * @notice Returns all upkeep information
      * @return interval The interval between upkeeps

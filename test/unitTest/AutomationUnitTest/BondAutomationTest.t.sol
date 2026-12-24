@@ -19,10 +19,7 @@ contract BondAutomationTest is BaseTest {
 
     function setUp() public override {
         super.setUp();
-        bondAutomation = new BondAutomation(
-            address(mockBondConsumer),
-            ADMIN
-        );
+        bondAutomation = new BondAutomation(address(mockBondConsumer), ADMIN);
 
         DEFAULT_ADMIN_ROLE = bondAutomation.DEFAULT_ADMIN_ROLE();
         AUTOMATION_ROLE = bondAutomation.AUTOMATION_ROLE();
@@ -118,18 +115,18 @@ contract BondAutomationTest is BaseTest {
 
     function test_CheckUpkeep_ReturnsTrueAfterIntervalElapses() public {
         _warpInsideGracePeriod(0); // lastUpkeep == 0 initially
-        (bool upkeepNeeded, ) = bondAutomation.checkUpkeep("");
+        (bool upkeepNeeded,) = bondAutomation.checkUpkeep("");
         assertTrue(upkeepNeeded);
     }
 
     function test_CheckUpkeep_ReturnsTrueExactlyAtIntervalBoundary() public {
         vm.warp(INTERVAL); // block.timestamp == 0 + INTERVAL → upkeepNeeded
-        (bool upkeepNeeded, ) = bondAutomation.checkUpkeep("");
+        (bool upkeepNeeded,) = bondAutomation.checkUpkeep("");
         assertTrue(upkeepNeeded);
     }
 
     function test_PerformUpkeep_RevertsWhenUpkeepNotNeeded() public {
-        (bool upkeepNeeded, ) = bondAutomation.checkUpkeep("");
+        (bool upkeepNeeded,) = bondAutomation.checkUpkeep("");
         assertFalse(upkeepNeeded);
 
         vm.expectRevert(IBaseAutomation.BaseAutomation__UpkeepNotNeeded.selector);
@@ -186,7 +183,7 @@ contract BondAutomationTest is BaseTest {
         uint256 expectedTimestamp = block.timestamp;
 
         //vm.expectEmit(true, true, false, false);
-       // emit ManualUpkeepExecuted(ADMIN, expectedTimestamp);
+        // emit ManualUpkeepExecuted(ADMIN, expectedTimestamp);
 
         vm.prank(ADMIN);
         bondAutomation.performUpkeep("");
@@ -221,14 +218,13 @@ contract BondAutomationTest is BaseTest {
         _warpPastGracePeriod(0);
         uint256 expectedTimestamp = block.timestamp;
 
-        
         vm.recordLogs();
         vm.prank(ADMIN);
         bondAutomation.performUpkeep("");
 
         Vm.Log[] memory logs = vm.getRecordedLogs();
         bytes32 manualEventSig = keccak256("ManualUpkeepExecuted(address,uint256)");
-        for(uint256 i = 0; i < logs.length; i++) {
+        for (uint256 i = 0; i < logs.length; i++) {
             if (logs[i].topics[0] == manualEventSig) {
                 // Found the ManualUpkeepExecuted event – verify indexed params
                 address executor = address(uint160(uint256(logs[i].topics[1])));
@@ -238,7 +234,7 @@ contract BondAutomationTest is BaseTest {
                 return; // Test passes if we find the event with correct params
             }
         }
-     
+
         assertEq(bondAutomation.getLastUpkeep(), expectedTimestamp);
         assertEq(mockBondConsumer.sendRequestCallCount(), 1);
     }
@@ -277,7 +273,7 @@ contract BondAutomationTest is BaseTest {
         bondAutomation.performUpkeep("");
 
         // Immediately after execution upkeep should not be needed
-        (bool upkeepNeeded, ) = bondAutomation.checkUpkeep("");
+        (bool upkeepNeeded,) = bondAutomation.checkUpkeep("");
         assertFalse(upkeepNeeded);
     }
 
@@ -298,11 +294,10 @@ contract BondAutomationTest is BaseTest {
     }
 
     function test_GetAllUpkeepInfo_ReturnsCorrectTuple() public view {
-        (uint256 interval, uint256 gracePeriod, uint256 lastUpkeep) =
-            bondAutomation.getAllUpkeepInfo();
-        assertEq(interval,     INTERVAL);
-        assertEq(gracePeriod,  GRACE_PERIOD);
-        assertEq(lastUpkeep,   0);
+        (uint256 interval, uint256 gracePeriod, uint256 lastUpkeep) = bondAutomation.getAllUpkeepInfo();
+        assertEq(interval, INTERVAL);
+        assertEq(gracePeriod, GRACE_PERIOD);
+        assertEq(lastUpkeep, 0);
     }
 
     function test_GetAllUpkeepInfo_ReflectsLastUpkeepAfterExecution() public {
@@ -315,7 +310,7 @@ contract BondAutomationTest is BaseTest {
         vm.prank(CHAINLINK_FORWARDER);
         bondAutomation.performUpkeep("");
 
-        (, , uint256 lastUpkeep) = bondAutomation.getAllUpkeepInfo();
+        (,, uint256 lastUpkeep) = bondAutomation.getAllUpkeepInfo();
         assertEq(lastUpkeep, expectedTs);
     }
 }

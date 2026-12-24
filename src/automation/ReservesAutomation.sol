@@ -3,9 +3,7 @@ pragma solidity ^0.8.0;
 
 import {IReservesAutomation} from "../interfaces/IReservesAutomation.sol";
 import {BaseAutomation} from "./BaseAutomation.sol";
-import {
-    IReservesFunctionsConsumer
-} from "../interfaces/IReservesFunctionsConsumer.sol";
+import {IReservesFunctionsConsumer} from "../interfaces/IReservesFunctionsConsumer.sol";
 
 /**
  * @title ReservesAutomation
@@ -13,7 +11,6 @@ import {
  * Inherits common upkeep logic from BaseAutomation.
  */
 contract ReservesAutomation is IReservesAutomation, BaseAutomation {
-    
     address private s_functionsConsumer;
 
     /**
@@ -21,12 +18,10 @@ contract ReservesAutomation is IReservesAutomation, BaseAutomation {
      * @param _functionsConsumer The address of the ReservesFunctionsConsumer contract.
      * @param initialAdmin The initial admin address passed to the BaseAutomation constructor.
      */
-    constructor(
-        address _functionsConsumer,
-        address initialAdmin
-    ) BaseAutomation(initialAdmin) {
-        if (_functionsConsumer == address(0))
+    constructor(address _functionsConsumer, address initialAdmin) BaseAutomation(initialAdmin) {
+        if (_functionsConsumer == address(0)) {
             revert ReservesAutomation__ZeroAddress();
+        }
         s_functionsConsumer = _functionsConsumer;
     }
 

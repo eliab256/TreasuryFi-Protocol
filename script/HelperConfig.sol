@@ -7,7 +7,9 @@ import {TreasuryBondTokenConstructorParams} from "../src/types.sol";
 import {MockV3Aggregator} from "../test/mocks/MockV3Aggregator.sol";
 import {MockERC20} from "../test/mocks/MockERC20.sol";
 import {MockFunctionsRouter} from "../test/mocks/MockFunctionsRouter.sol";
-import {IKeeperRegistryMaster} from "@chainlink/contracts/src/v0.8/automation/interfaces/v2_1/IKeeperRegistryMaster.sol";
+import {
+    IKeeperRegistryMaster
+} from "@chainlink/contracts/src/v0.8/automation/interfaces/v2_1/IKeeperRegistryMaster.sol";
 
 /**
  * @title HelperConfig
@@ -17,7 +19,7 @@ import {IKeeperRegistryMaster} from "@chainlink/contracts/src/v0.8/automation/in
 contract HelperConfig is CodeConstants, Script {
     error HelperConfig__InvalidChainId();
 
-    struct NetworkConfig{
+    struct NetworkConfig {
         address deployer;
         uint8 decimals;
         address usdcAddress;
@@ -25,7 +27,7 @@ contract HelperConfig is CodeConstants, Script {
         address feesCollector;
         address automationRegistry;
         address automationRegistrar;
-        address linkToken; 
+        address linkToken;
         uint96 fundingAmountForEachUpkeep;
         address functionsRouter;
         bytes32 donId;
@@ -97,7 +99,6 @@ contract HelperConfig is CodeConstants, Script {
         });
     }
 
-
     function getPolygonAmoyConfig() internal view returns (NetworkConfig memory) {
         return NetworkConfig({
             deployer: vm.envAddress("POLYGON_AMOY_DEPLOYER_ADDRESS"),
@@ -116,29 +117,28 @@ contract HelperConfig is CodeConstants, Script {
         });
     }
 
-    function getAnvilConfig() internal  returns (NetworkConfig memory) {
-        if(address(mockUsdc) == address(0)) {
+    function getAnvilConfig() internal returns (NetworkConfig memory) {
+        if (address(mockUsdc) == address(0)) {
             mockUsdc = new MockERC20("Mock USDC", "mUSDC", 6);
         }
-      
-        if(address(mockUsdcPriceFeed) == address(0)) {
-            mockUsdcPriceFeed = new MockV3Aggregator(
-               PRICE_FEED_DECIMALS, int256(1 * 10 ** PRICE_FEED_DECIMALS)); // 1USDC = 1USD
+
+        if (address(mockUsdcPriceFeed) == address(0)) {
+            mockUsdcPriceFeed = new MockV3Aggregator(PRICE_FEED_DECIMALS, int256(1 * 10 ** PRICE_FEED_DECIMALS)); // 1USDC = 1USD
         }
 
         anvilFeeCollector = makeAddr("feeCollector");
 
-        if(address(mockLinkToken) == address(0)) {
+        if (address(mockLinkToken) == address(0)) {
             mockLinkToken = new MockERC20("Mock LINK", "mLINK", 18);
         }
 
-        if(address(mockFunctionsRouter) == address(0)) {
+        if (address(mockFunctionsRouter) == address(0)) {
             mockFunctionsRouter = new MockFunctionsRouter();
         }
 
-        anvilRegistryMock = makeAddr('registryMock');
-        anvilRegistrarMock = makeAddr('registrarMock');
-        
+        anvilRegistryMock = makeAddr("registryMock");
+        anvilRegistrarMock = makeAddr("registrarMock");
+
         return NetworkConfig({
             deployer: ANVIL_DEPLOYER_ADDRESS,
             decimals: BASE_TOKEN_DECIMALS,

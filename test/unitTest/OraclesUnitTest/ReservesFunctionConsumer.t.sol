@@ -7,9 +7,8 @@ import {IReservesOracle} from "../../../src/interfaces/IReservesOracle.sol";
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 
 contract ReservesFunctionConsumer is BaseTest {
-
     function setUp() public override {
-        super.setUp();  
+        super.setUp();
     }
 
     function test_Constructor_SetsInitialState() public {
@@ -18,37 +17,21 @@ contract ReservesFunctionConsumer is BaseTest {
         // test initial role
     }
 
-    function test_Constructor_RevertIfAddressZero() public {
+    function test_Constructor_RevertIfAddressZero() public {}
 
-    }
+    function test_SetAutomationContract_AddressRoleAssignment() public {}
 
-    function test_SetAutomationContract_AddressRoleAssignment() public {
+    function test_SetAutomationContract_RevertIfNotAdmin() public {}
 
-    }
+    function test_SetAutomationContract_RevertIfZeroAddress() public {}
 
-    function test_SetAutomationContract_RevertIfNotAdmin() public {
+    function test_SetSubscriptionId_SetsSubscriptionId() public {}
 
-    }
+    function test_SetSubscriptionId_RevertIfNotAdmin() public {}
 
-    function test_SetAutomationContract_RevertIfZeroAddress() public {
+    function test_SetSubscriptionId_RevertIfIdIsZero() public {}
 
-    }
-
-    function test_SetSubscriptionId_SetsSubscriptionId() public {
-
-    }
-
-    function test_SetSubscriptionId_RevertIfNotAdmin() public {
-
-    }
-
-    function test_SetSubscriptionId_RevertIfIdIsZero() public {
-
-    }
-
-    function test_SetSubscriptionId_RevertsIfAlreadySet() public {
-        
-    }
+    function test_SetSubscriptionId_RevertsIfAlreadySet() public {}
 
     // =========================================================================
     // sendRequest

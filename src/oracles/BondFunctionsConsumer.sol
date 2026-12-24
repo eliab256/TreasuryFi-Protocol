@@ -7,12 +7,7 @@ import {FunctionsClient} from "@chainlink/contracts/src/v0.8/functions/v1_3_0/Fu
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {FunctionsRequest} from "@chainlink/contracts/src/v0.8/functions/v1_0_0/libraries/FunctionsRequest.sol";
 
-contract BondFunctionsConsumer is
-    IBondFunctionsConsumer,
-    FunctionsClient,
-    AccessControl
-{
-
+contract BondFunctionsConsumer is IBondFunctionsConsumer, FunctionsClient, AccessControl {
     using FunctionsRequest for FunctionsRequest.Request;
 
     /// @dev BondAutomation (chainlink automation + manual trigger from admin if grace pariod passed)
@@ -32,27 +27,17 @@ contract BondFunctionsConsumer is
      *         It fetches the latest bond yields from the FRED API for different maturities.
      *         The yields are returned in basis points (BPS) and the timestamp of the latest observation.
      */
-    string internal constant source =
-        'const series=["DGS2","DGS5","DGS10","DGS30"];'
+    string internal constant source = 'const series=["DGS2","DGS5","DGS10","DGS30"];'
         "const res=await Promise.all(series.map(id=>Functions.makeHttpRequest({url:`https://api.stlouisfed.org/fred/series/observations?series_id=${id}&api_key=${secrets.FRED_API_KEY}&file_type=json&limit=1`})));"
-        "const vals=[];"
-        "const ts=[];"
-        "for(let i=0;i<res.length;i++){"
-        "const o=res[i].data.observations[0];"
-        "vals.push(Math.round(parseFloat(o.value)*10000));"
-        "ts.push(Math.floor(new Date(o.date).getTime()/1000));"
-        "}"
+        "const vals=[];" "const ts=[];" "for(let i=0;i<res.length;i++){" "const o=res[i].data.observations[0];"
+        "vals.push(Math.round(parseFloat(o.value)*10000));" "ts.push(Math.floor(new Date(o.date).getTime()/1000));" "}"
         "const timestamp=Math.min(...ts);"
         "return Functions.encodeAbiParameters(['uint256[]','uint256'],[vals,timestamp]);";
 
-    constructor(
-        address _router,
-        bytes32 _donID,
-        uint32 _gasLimit,
-        address _bondOracle,
-        address _admin
-    ) FunctionsClient(_router) {
-        if(_router == address(0) || _bondOracle == address(0) || _admin == address(0)) {
+    constructor(address _router, bytes32 _donID, uint32 _gasLimit, address _bondOracle, address _admin)
+        FunctionsClient(_router)
+    {
+        if (_router == address(0) || _bondOracle == address(0) || _admin == address(0)) {
             revert BondFunctionsConsumer__InvalidAddress();
         }
         i_donID = _donID;
@@ -63,7 +48,7 @@ contract BondFunctionsConsumer is
     }
 
     function setAutomationContract(address _automationContract) external onlyRole(DEFAULT_ADMIN_ROLE) {
-        if(_automationContract == address(0)) {
+        if (_automationContract == address(0)) {
             revert BondFunctionsConsumer__InvalidAddress();
         }
         grantRole(AUTOMATION_ROLE, _automationContract);
@@ -71,8 +56,8 @@ contract BondFunctionsConsumer is
 
     /// @dev Inherited from IBondFunctionsConsumer. See interface for details.
     function setSubscriptionId(uint64 subscriptionId) external onlyRole(DEFAULT_ADMIN_ROLE) {
-        if(subscriptionId == 0) revert BondFunctionsConsumer__InvalidSubscriptionId();
-        if(s_subscriptionId != 0) revert BondFunctionsConsumer__SubscriptionIdAlreadySet();
+        if (subscriptionId == 0) revert BondFunctionsConsumer__InvalidSubscriptionId();
+        if (s_subscriptionId != 0) revert BondFunctionsConsumer__SubscriptionIdAlreadySet();
         s_subscriptionId = subscriptionId;
         emit SubscriptionIdSet(subscriptionId);
     }
@@ -82,28 +67,19 @@ contract BondFunctionsConsumer is
         FunctionsRequest.Request memory req;
         req.initializeRequestForInlineJavaScript(source);
 
-        s_lastRequestId = _sendRequest(
-            req.encodeCBOR(),
-            s_subscriptionId,
-            i_gasLimit,
-            i_donID
-        );
+        s_lastRequestId = _sendRequest(req.encodeCBOR(), s_subscriptionId, i_gasLimit, i_donID);
 
         return s_lastRequestId;
     }
 
     /**
-     * @notice Internal function that fulfills the Chainlink Functions request. It validates the request ID, stores the response and error, 
+     * @notice Internal function that fulfills the Chainlink Functions request. It validates the request ID, stores the response and error,
      *         and updates the Bond Oracle with the new yields if the response is valid.
      * @param requestId The ID of the Chainlink Functions request being fulfilled.
      * @param response The response data from the Chainlink Functions request.
      * @param err The error data from the Chainlink Functions request, if any.
      */
-    function _fulfillRequest(
-        bytes32 requestId,
-        bytes memory response,
-        bytes memory err
-    ) internal override {
+    function _fulfillRequest(bytes32 requestId, bytes memory response, bytes memory err) internal override {
         if (requestId != s_lastRequestId) revert BondFunctionsConsumer__UnexpectedRequestID(requestId);
 
         s_lastResponse = response;
@@ -112,8 +88,7 @@ contract BondFunctionsConsumer is
         uint256 timestamp;
 
         if (err.length == 0) {
-            (uint256[] memory values, uint256 ts) =
-                abi.decode(response, (uint256[], uint256));
+            (uint256[] memory values, uint256 ts) = abi.decode(response, (uint256[], uint256));
 
             if (values.length != 4) revert BondFunctionsConsumer__InvalidResponseLength();
 
@@ -143,7 +118,7 @@ contract BondFunctionsConsumer is
         return s_lastError;
     }
 
-    /// @dev Inherited from IBondFunctionsConsumer. See interface for details.  
+    /// @dev Inherited from IBondFunctionsConsumer. See interface for details.
     function getSubscriptionId() external view returns (uint64) {
         return s_subscriptionId;
     }

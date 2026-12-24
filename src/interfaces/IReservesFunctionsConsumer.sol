@@ -12,15 +12,10 @@ interface IReservesFunctionsConsumer {
 
     // Events
     event SubscriptionIdSet(uint64 indexed subscriptionId);
-    event Response(
-        bytes32 indexed requestId,
-        uint256 indexed timestamp,
-        bytes response,
-        bytes err
-    );
+    event Response(bytes32 indexed requestId, uint256 indexed timestamp, bytes response, bytes err);
     event OracleUpdateFailed(bytes32 indexed requestId, bytes oracleError);
 
-    // Setters 
+    // Setters
 
     /**
      * @notice Sets the subscription ID for the Chainlink Functions request.

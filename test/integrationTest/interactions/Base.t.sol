@@ -37,13 +37,14 @@ contract Base is Test {
     MockERC20 internal mockLinkToken;
     MockV3Aggregator internal mockUsdcPriceFeed;
     MockFunctionsRouter internal mockFunctionsRouter;
-    
+
     uint256 internal upkeepId;
 
     uint256 internal constant INVALID_SLOT = C.SLOT_30Y + 1;
     uint256 internal constant PENALTY_PERIOD_ENDED = C.PENALTY_PERIOD_30Y + 1 days;
     // Private key of ANVIL_SIGNER (account 9) — used to sign ReservesOracle updates in tests
-    uint256 internal constant ANVIL_SIGNER_PRIVATE_KEY = 0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6;
+    uint256 internal constant ANVIL_SIGNER_PRIVATE_KEY =
+        0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6;
 
     //Test Partecipants
     address internal spvSigner;
@@ -77,7 +78,6 @@ contract Base is Test {
     ReservesResponse internal reservesRiskInsolvency = OracleDataExamples.reservesRiskInsolvency();
     ReservesResponse internal reservesDataBroken = OracleDataExamples.reservesDataBroken();
     ReservesResponse internal reservesDataStale = OracleDataExamples.reservesDataStale();
-
 
     function setUp() public virtual {
         DeployProtocol deployProtocol = new DeployProtocol();
@@ -125,8 +125,8 @@ contract Base is Test {
             reserveBuffer: uint32(C.MAX_PERCENTAGE)
         });
         vm.startPrank(deployer);
-        treasuryBondToken.setSlotRiskParams(C.SLOT_2Y,  defaultRiskParams);
-        treasuryBondToken.setSlotRiskParams(C.SLOT_5Y,  defaultRiskParams);
+        treasuryBondToken.setSlotRiskParams(C.SLOT_2Y, defaultRiskParams);
+        treasuryBondToken.setSlotRiskParams(C.SLOT_5Y, defaultRiskParams);
         treasuryBondToken.setSlotRiskParams(C.SLOT_10Y, defaultRiskParams);
         treasuryBondToken.setSlotRiskParams(C.SLOT_30Y, defaultRiskParams);
         vm.stopPrank();
@@ -160,16 +160,16 @@ contract Base is Test {
      */
     function _refreshAllDataFeeds() internal {
         mockUsdcPriceFeed.updateAnswer(INITIAL_USD_USDC_PRICE);
-        
+
         // Re-push last known valid yields and reserves with updated timestamp
         BondYieldsResponse memory yields = regularYieldsCurve;
         yields.timestamp = block.timestamp;
         _updateBondOracleYields(yields);
-        
+
         ReservesResponse memory reserves = reservesHealthy;
         reserves.timestamp = block.timestamp;
         _updateReservesOracleValues(reserves);
-        
+
         // Sync RiskManager cache with refreshed oracle data
         vm.prank(deployer);
         treasuryBondToken.updateYieldsValues();
@@ -204,9 +204,9 @@ contract Base is Test {
     function _updateBondOracleSlotYield(uint256 _slot, uint256 _newYield) internal {
         BondYieldsResponse memory current = bondOracle.getAllYields();
         current.timestamp = block.timestamp;
-        if (_slot == C.SLOT_2Y)  current.twoYearYield    = _newYield;
-        else if (_slot == C.SLOT_5Y)  current.fiveYearYield   = _newYield;
-        else if (_slot == C.SLOT_10Y) current.tenYearYield    = _newYield;
+        if (_slot == C.SLOT_2Y) current.twoYearYield = _newYield;
+        else if (_slot == C.SLOT_5Y) current.fiveYearYield = _newYield;
+        else if (_slot == C.SLOT_10Y) current.tenYearYield = _newYield;
         else if (_slot == C.SLOT_30Y) current.thirtyYearYield = _newYield;
         _updateBondOracleYields(current);
     }
@@ -249,13 +249,13 @@ contract Base is Test {
     function _updateYieldsDataBroken() internal {
         // Warp forward 1 second to ensure timestamp is newer than current s_lastValidYields.timestamp
         vm.warp(block.timestamp + 1);
-        
+
         BondYieldsResponse memory broken = yieldsDataBroken;
         broken.timestamp = block.timestamp;
-        
+
         // Push broken data to oracle
         _updateBondOracleYields(broken);
-        
+
         // Trigger RiskManager validation to freeze the anomalous slot
         vm.prank(deployer);
         treasuryBondToken.updateYieldsValues();
@@ -270,17 +270,15 @@ contract Base is Test {
     function _updateReservesDataBroken() internal {
         // Warp forward 1 second to ensure timestamp is newer than current s_lastValidReserves.timestamp
         vm.warp(block.timestamp + 1);
-        
+
         ReservesResponse memory broken = reservesDataBroken;
         broken.timestamp = block.timestamp;
-        
+
         // Push broken data to oracle (internally pranks as reservesFunctionsConsumer)
         _updateReservesOracleValues(broken);
-        
+
         // Trigger RiskManager validation to freeze the anomalous slot
         vm.prank(deployer);
         treasuryBondToken.updateReserveValues();
     }
-
- 
 }

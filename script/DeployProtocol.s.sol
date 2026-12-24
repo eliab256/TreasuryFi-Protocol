@@ -18,7 +18,7 @@ import {BondFunctionsConsumer} from "../src/oracles/BondFunctionsConsumer.sol";
 import {ReservesFunctionsConsumer} from "../src/oracles/ReservesFunctionsConsumer.sol";
 import {UpdateRiskManagerAutomation} from "../src/automation/UpdateRiskManagerAutomation.sol";
 import {TokenConstants as C} from "../src/tokens/TokenConstants.sol";
-import { AutomationRegistration } from './AutomationRegistration.sol';
+import {AutomationRegistration} from "./AutomationRegistration.sol";
 import {LinkTokenInterface} from "@chainlink/contracts/src/v0.8/shared/interfaces/LinkTokenInterface.sol";
 
 contract DeployProtocol is Script {
@@ -41,11 +41,24 @@ contract DeployProtocol is Script {
     ReservesFunctionsConsumer reservesFunctionsConsumer;
     UpdateRiskManagerAutomation updateRiskManagerAutomation;
 
-    function run() external returns(TreasuryBondToken, Treasury, BondOracle, 
-        ReservesOracle, BondAutomation, ReservesAutomation, BondFunctionsConsumer, 
-        ReservesFunctionsConsumer, UpdateRiskManagerAutomation, HelperConfig, 
-        address deployer, uint256 upkeepId, address forwarder) { 
-
+    function run()
+        external
+        returns (
+            TreasuryBondToken,
+            Treasury,
+            BondOracle,
+            ReservesOracle,
+            BondAutomation,
+            ReservesAutomation,
+            BondFunctionsConsumer,
+            ReservesFunctionsConsumer,
+            UpdateRiskManagerAutomation,
+            HelperConfig,
+            address deployer,
+            uint256 upkeepId,
+            address forwarder
+        )
+    {
         helperConfig = new HelperConfig();
         HelperConfig.NetworkConfig memory config = helperConfig.getActiveNetworkConfig();
 
@@ -59,50 +72,58 @@ contract DeployProtocol is Script {
         // calls inside sub-scripts work in forge tests (vm.prank cannot be used inside
         // vm.startBroadcast). For production, run each sub-script individually via its own run().
 
-        // 1. Deploy identity registry and related contracts (claim topics registry,  claim issuer, 
+        // 1. Deploy identity registry and related contracts (claim topics registry,  claim issuer,
         //    trusted issuers registry) and get the address of the deployed identity registry contract
         identityRegistry = deployIdentityScript.deployIdentity();
 
-        // 2. Deploy oracles, automations, and functions consumers. 
-        //    If not Anvil, also registers automations in Chainlink Automation registry and 
+        // 2. Deploy oracles, automations, and functions consumers.
+        //    If not Anvil, also registers automations in Chainlink Automation registry and
         //    sets forwarder addresses.
-        (bondOracle,
-        reservesOracle,
-        bondFunctionsConsumer,
-        reservesFunctionsConsumer,
-        bondAutomation,
-        reservesAutomation,
-         , , , ) =  deployOraclesScript.deployOracles(helperConfig);
+        (
+            bondOracle,
+            reservesOracle,
+            bondFunctionsConsumer,
+            reservesFunctionsConsumer,
+            bondAutomation,
+            reservesAutomation,,,,
+        ) = deployOraclesScript.deployOracles(helperConfig);
 
         // 3. Deploy Treasury and TreasuryBondToken, passing in the necessary constructor arguments
         treasury = deployTreasuryAndTokenScript.deployTreasury(config);
         treasuryBondToken = deployTreasuryAndTokenScript.deployToken(
-            helperConfig, address(identityRegistry), address(bondAutomation), 
-            address(reservesAutomation), address(reservesOracle), address(bondOracle), address(treasury));
+            helperConfig,
+            address(identityRegistry),
+            address(bondAutomation),
+            address(reservesAutomation),
+            address(reservesOracle),
+            address(bondOracle),
+            address(treasury)
+        );
 
         // 4. Set token contract address on treasury
         deployTreasuryAndTokenScript.setTokenContractOnTreasury(
-            address(treasury), address(treasuryBondToken), config.deployer);
+            address(treasury), address(treasuryBondToken), config.deployer
+        );
 
         // 5. Deploy UpdateRiskManagerAutomation
-        (updateRiskManagerAutomation, , ) = 
-            deployUpdateRiskManagerAutomationScript.deployUpdateRiskManagerAutomation(
-            address(treasuryBondToken), address(reservesOracle), address(bondOracle), helperConfig);
+        (updateRiskManagerAutomation,,) = deployUpdateRiskManagerAutomationScript.deployUpdateRiskManagerAutomation(
+            address(treasuryBondToken), address(reservesOracle), address(bondOracle), helperConfig
+        );
 
         return (
-            treasuryBondToken, 
-            treasury, 
-            bondOracle, 
-            reservesOracle, 
-            bondAutomation, 
-            reservesAutomation, 
-            bondFunctionsConsumer, 
-            reservesFunctionsConsumer, 
-            updateRiskManagerAutomation, 
+            treasuryBondToken,
+            treasury,
+            bondOracle,
+            reservesOracle,
+            bondAutomation,
+            reservesAutomation,
+            bondFunctionsConsumer,
+            reservesFunctionsConsumer,
+            updateRiskManagerAutomation,
             helperConfig,
             deployer,
-             upkeepId,
-             forwarder
+            upkeepId,
+            forwarder
         );
     }
 }

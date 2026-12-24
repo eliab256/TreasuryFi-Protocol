@@ -7,13 +7,12 @@ import {IUpdateRiskManagerAutomation} from "../../../src/interfaces/IUpdateRiskM
 import {ReservesResponse, BondYieldsResponse} from "../../../src/types.sol";
 import {Vm} from "forge-std/Vm.sol";
 
-
 contract UpdateRiskManagerAutomationTest is BaseTest {
     UpdateRiskManagerAutomation internal updateRiskManagerAutomation;
 
-    tokenMock    internal token;
+    tokenMock internal token;
     reservesOracleMock internal reservesOracle;
-    yieldsOracleMock   internal yieldsOracle;
+    yieldsOracleMock internal yieldsOracle;
 
     error UpdateRiskManager__ZeroAddress();
     error UpdateRiskManager__ChainlinkForwarderAddressAlreadySet();
@@ -29,58 +28,30 @@ contract UpdateRiskManagerAutomationTest is BaseTest {
         reservesOracle = new reservesOracleMock();
         yieldsOracle = new yieldsOracleMock();
         vm.prank(ADMIN);
-        updateRiskManagerAutomation = new UpdateRiskManagerAutomation(
-            address(token),
-            address(reservesOracle),
-            address(yieldsOracle),
-            ADMIN
-        );
-
-     
+        updateRiskManagerAutomation =
+            new UpdateRiskManagerAutomation(address(token), address(reservesOracle), address(yieldsOracle), ADMIN);
     }
 
     function test_Constructor_SetsOraclesAndToken() public view {
-        assertEq(updateRiskManagerAutomation.getTokenContract(),    address(token),          "wrong token");
-        assertEq(updateRiskManagerAutomation.getReservesOracle(),   address(reservesOracle), "wrong reserves oracle");
-        assertEq(updateRiskManagerAutomation.getBondOracle(),        address(yieldsOracle),   "wrong bond oracle");        
+        assertEq(updateRiskManagerAutomation.getTokenContract(), address(token), "wrong token");
+        assertEq(updateRiskManagerAutomation.getReservesOracle(), address(reservesOracle), "wrong reserves oracle");
+        assertEq(updateRiskManagerAutomation.getBondOracle(), address(yieldsOracle), "wrong bond oracle");
     }
 
-    function test_Constructor_GrantsDefaultAdminAndTokenRole() public view {
-
-    }
+    function test_Constructor_GrantsDefaultAdminAndTokenRole() public view {}
 
     function test_Constructor_RevertsWhenAnyAddressIsZero() public {
         vm.expectRevert(UpdateRiskManager__ZeroAddress.selector);
-        new UpdateRiskManagerAutomation(
-            address(0),
-            address(reservesOracle),
-            address(yieldsOracle),
-            ADMIN
-        );
+        new UpdateRiskManagerAutomation(address(0), address(reservesOracle), address(yieldsOracle), ADMIN);
 
         vm.expectRevert(UpdateRiskManager__ZeroAddress.selector);
-        new UpdateRiskManagerAutomation(
-            address(token),
-            address(0),
-            address(yieldsOracle),
-            ADMIN
-        );
+        new UpdateRiskManagerAutomation(address(token), address(0), address(yieldsOracle), ADMIN);
 
         vm.expectRevert(UpdateRiskManager__ZeroAddress.selector);
-        new UpdateRiskManagerAutomation(
-            address(token),
-            address(reservesOracle),
-            address(0),
-            ADMIN
-        );
+        new UpdateRiskManagerAutomation(address(token), address(reservesOracle), address(0), ADMIN);
 
         vm.expectRevert(UpdateRiskManager__ZeroAddress.selector);
-        new UpdateRiskManagerAutomation(
-            address(token),
-            address(reservesOracle),
-            address(yieldsOracle),
-            address(0)
-        );
+        new UpdateRiskManagerAutomation(address(token), address(reservesOracle), address(yieldsOracle), address(0));
     }
 
     function test_SetChainlinkForwarder_SetsAddressAndGrantsRole() public {
@@ -143,7 +114,7 @@ contract UpdateRiskManagerAutomationTest is BaseTest {
         assertFalse(upkeepNeeded, "upkeepNeeded should be false");
 
         (bool yieldsFlag, bool reservesFlag) = abi.decode(performData, (bool, bool));
-        assertFalse(yieldsFlag,   "yields flag should be false");
+        assertFalse(yieldsFlag, "yields flag should be false");
         assertFalse(reservesFlag, "reserves flag should be false");
     }
 
@@ -157,7 +128,7 @@ contract UpdateRiskManagerAutomationTest is BaseTest {
         assertTrue(upkeepNeeded, "upkeepNeeded should be true");
 
         (bool yieldsFlag, bool reservesFlag) = abi.decode(performData, (bool, bool));
-        assertTrue(yieldsFlag,   "yields flag should be true");
+        assertTrue(yieldsFlag, "yields flag should be true");
         assertTrue(reservesFlag, "reserves flag should be true");
     }
 
@@ -172,7 +143,7 @@ contract UpdateRiskManagerAutomationTest is BaseTest {
         assertTrue(upkeepNeeded, "upkeepNeeded should be true (yields need update)");
 
         (bool yieldsFlag, bool reservesFlag) = abi.decode(performData, (bool, bool));
-        assertTrue(yieldsFlag,    "yields flag should be true");
+        assertTrue(yieldsFlag, "yields flag should be true");
         assertFalse(reservesFlag, "reserves flag should be false");
     }
 
@@ -265,7 +236,7 @@ contract UpdateRiskManagerAutomationTest is BaseTest {
         assertTrue(upkeepNeeded, "should need upkeep after both oracles updated");
 
         (bool yieldsFlag, bool reservesFlag) = abi.decode(newPerformData, (bool, bool));
-        assertTrue(yieldsFlag,   "yields flag should be true after re-arm");
+        assertTrue(yieldsFlag, "yields flag should be true after re-arm");
         assertTrue(reservesFlag, "reserves flag should be true after re-arm");
     }
 
@@ -274,7 +245,7 @@ contract UpdateRiskManagerAutomationTest is BaseTest {
     function test_PerformUpkeep_EmitsManualUpkeepEventWhenExecutedByTokenContract() public {
         // Set the automation address in the token mock
         token.setAutomation(address(updateRiskManagerAutomation));
-        
+
         yieldsOracle.setLastUpdatedTimestamp(ORACLE_TS_1);
         reservesOracle.setLastUpdatedTimestamp(ORACLE_TS_1);
 
@@ -322,29 +293,19 @@ contract UpdateRiskManagerAutomationTest is BaseTest {
 
         bytes32 manualUpkeepSig = keccak256("ManualUpkeepExecuted(address,uint256)");
         for (uint256 i = 0; i < logs.length; i++) {
-            if (
-                logs[i].emitter == address(updateRiskManagerAutomation) &&
-                logs[i].topics[0] == manualUpkeepSig
-            ) {
+            if (logs[i].emitter == address(updateRiskManagerAutomation) && logs[i].topics[0] == manualUpkeepSig) {
                 revert("ManualUpkeepExecuted should NOT be emitted for forwarder");
             }
         }
     }
 
-
     function test_Getters_ReturnStoredValues() public {
         // GET CHAINLINK FORWARDER
-        assertEq(
-            updateRiskManagerAutomation.getChainlinkForwarder(),
-            address(0),
-            "initial forwarder should be zero"
-        );
+        assertEq(updateRiskManagerAutomation.getChainlinkForwarder(), address(0), "initial forwarder should be zero");
         vm.prank(ADMIN);
         updateRiskManagerAutomation.setChainlinkForwarder(CHAINLINK_FORWARDER);
         assertEq(
-            updateRiskManagerAutomation.getChainlinkForwarder(),
-            CHAINLINK_FORWARDER,
-            "forwarder not stored correctly"
+            updateRiskManagerAutomation.getChainlinkForwarder(), CHAINLINK_FORWARDER, "forwarder not stored correctly"
         );
 
         // GET UPKEEP ID
@@ -354,25 +315,13 @@ contract UpdateRiskManagerAutomationTest is BaseTest {
         assertEq(updateRiskManagerAutomation.getUpkeepId(), UPKEEP_ID, "upkeepId not stored");
 
         // GET BOND ORACLE ADDRESS
-        assertEq(
-            updateRiskManagerAutomation.getBondOracle(),
-            address(yieldsOracle),
-            "wrong bond oracle"
-        );
+        assertEq(updateRiskManagerAutomation.getBondOracle(), address(yieldsOracle), "wrong bond oracle");
 
         // GET RESERVES ORACLE ADDRESS
-        assertEq(
-            updateRiskManagerAutomation.getReservesOracle(),
-            address(reservesOracle),
-            "wrong reserves oracle"
-        );
+        assertEq(updateRiskManagerAutomation.getReservesOracle(), address(reservesOracle), "wrong reserves oracle");
 
         // GET TOKEN ADDRESS
-        assertEq(
-            updateRiskManagerAutomation.getTokenContract(),
-            address(token),
-            "wrong token contract"
-        );
+        assertEq(updateRiskManagerAutomation.getTokenContract(), address(token), "wrong token contract");
     }
 }
 

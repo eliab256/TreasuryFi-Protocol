@@ -2,10 +2,9 @@
 pragma solidity ^0.8.0;
 
 interface IRiskManager {
-
     // --- Errors ---
-    error RiskManager__InvalidYield(uint256  slot, uint256 yield);
-    error RiskManager__ExcessiveYieldShock(uint256  slot, uint256 shock);
+    error RiskManager__InvalidYield(uint256 slot, uint256 yield);
+    error RiskManager__ExcessiveYieldShock(uint256 slot, uint256 shock);
     error RiskManager__ZeroAddress();
     error RiskManager__AutomationGracePeriodNotElapsed();
     error RiskManager__SlotAlreadyFrozen(uint256 slot);
@@ -17,7 +16,9 @@ interface IRiskManager {
     error RiskManager__InsufficientLiquidity(uint256 slot, uint256 availableLiquidity, uint256 requiredLiquidity);
     error RiskManager__InsufficientReserves(uint256 slot, uint256 availableReserves, uint256 requiredReserves);
     error RiskManager__DailyRedeemLimitExceeded(uint256 slot, uint256 requestedAmount, uint256 dailyLimit);
-    error RiskManager__RedemptionWindowClosed(uint256 slot, uint256 currentTime, uint256 windowOpen, uint256 windowClose);
+    error RiskManager__RedemptionWindowClosed(
+        uint256 slot, uint256 currentTime, uint256 windowOpen, uint256 windowClose
+    );
     error RiskManager__InvalidSlotParams();
     error RiskManager__InvalidReserveBuffer();
     error RiskManager__SlotRiskParamsNotSet(uint256 slot);
@@ -32,7 +33,13 @@ interface IRiskManager {
     event ExcessiveReserveShock(uint256 indexed slot, uint256 shock);
     event InvalidCashBuffer(uint256 indexed slot, uint256 cashBuffer);
     event ExcessiveCashBufferShock(uint256 indexed slot, uint256 shock);
-    event SlotRiskParamsUpdated(uint256 indexed slot, uint256 reserveBuffer, uint256 maxDailyRedeemBps, uint256 redeemWindowOpen, uint256 redeemWindowDuration);
+    event SlotRiskParamsUpdated(
+        uint256 indexed slot,
+        uint256 reserveBuffer,
+        uint256 maxDailyRedeemBps,
+        uint256 redeemWindowOpen,
+        uint256 redeemWindowDuration
+    );
 
     // --- Functions ---
     function getBondAutomation() external view returns (address);
